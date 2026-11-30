@@ -142,7 +142,8 @@ git clone https://github.com/Mashud05052001/Mobile_resale_client_side.git
 cd Mobile_resale_client_side
 
 # 2. Install dependencies
-npm install
+#    (--legacy-peer-deps is needed because react-image-zooom declares a React 17 peer)
+npm install --legacy-peer-deps
 
 # 3. Create a .env file in the project root (see below)
 
@@ -210,6 +211,7 @@ For login to work on GitHub Pages, `mashud05052001.github.io` must be listed und
 ```bash
 npm install -g firebase-tools
 firebase login
+npm install --legacy-peer-deps
 npm run build
 firebase deploy
 ```
