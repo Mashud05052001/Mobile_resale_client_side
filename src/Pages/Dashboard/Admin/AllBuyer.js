@@ -33,8 +33,14 @@ const AllBuyer = () => {
                 .then(data => {
                     if (data.acknowledged) {
                         toast.success(`You have seccessfully delete ${username}`);
+                        // the list is local state, so drop the deleted buyer from it
+                        setAllBuyer(buyers => buyers.filter(buyer => buyer._id !== id));
+                    }
+                    else {
+                        toast.error(data?.message || `Could not delete ${username}`);
                     }
                 })
+                .catch(() => toast.error(`Could not delete ${username}`))
         }
     }
 
