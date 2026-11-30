@@ -11,24 +11,26 @@ const UserContext = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
+    // A failed or cancelled sign-in never fires onAuthStateChanged, so clear loading here
+    const stopLoadingOnError = promise => promise.catch(error => { setLoading(false); throw error; });
     const signup = (email, password) => {
         setLoading(true);
-        return createUserWithEmailAndPassword(auth, email, password);
+        return stopLoadingOnError(createUserWithEmailAndPassword(auth, email, password));
     }
     const login = (email, password) => {
         setLoading(true);
-        return signInWithEmailAndPassword(auth, email, password);
+        return stopLoadingOnError(signInWithEmailAndPassword(auth, email, password));
     }
     const updateUser = (name, image) => updateProfile(auth.currentUser, {
         displayName: name, photoURL: image
     })
     const googleJoin = () => {
         setLoading(true);
-        return signInWithPopup(auth, googleProvider);
+        return stopLoadingOnError(signInWithPopup(auth, googleProvider));
     }
     const githubJoin = () => {
         setLoading(true);
-        return signInWithPopup(auth, githubProvider);
+        return stopLoadingOnError(signInWithPopup(auth, githubProvider));
     }
     const resetPassword = (email) => sendPasswordResetEmail(auth, email);
     const logout = () => {

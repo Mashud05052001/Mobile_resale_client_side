@@ -32,7 +32,8 @@ const Payment = ({ info, wiseList, refetch }) => {
                     </div>
                     <div className='md:mt-3 pt-5 pr-3 sm:pr-7 mb-5 '>
                         <Elements stripe={stripePromise} >
-                            <CheckoutForm info={info} wiseList={wiseList} refetch={refetch} />
+                            {/* key: start fresh for each phone instead of keeping the last payment's state */}
+                            <CheckoutForm key={info?.phoneId || 'none'} info={info} wiseList={wiseList} refetch={refetch} />
                         </Elements>
                     </div>
                 </div>

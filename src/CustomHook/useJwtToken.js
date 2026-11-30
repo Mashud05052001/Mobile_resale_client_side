@@ -1,31 +1,33 @@
-import { useContext, useEffect, useState } from "react";
-import { AuthContext } from "../Context/UserContext";
+import { useEffect, useState } from "react";
+import { getAuth } from "firebase/auth";
+import app from "../Firebase/firebase.init";
 
+// Exchanges the signed-in Firebase user for the server's JWT, then stores the user's DB id
 export const useJwtToken = email => {
     const [jwtToken, setJwtToken] = useState('');
-    const { user } = useContext(AuthContext);
-    const url = `${process.env.REACT_APP_server_url}/jwt?email=${email}`;
     useEffect(() => {
-        if (email) {
-            fetch(url)
-                .then(res => res.json())
-                .then(data => {
-                    if (data) {
-                        localStorage.setItem('token', data.token);
-                        setJwtToken(data.token);
-                        fetch(`${process.env.REACT_APP_server_url}/users?email=${user?.email}&joinfrom=${user?.providerData[0]?.providerId}`, {
-                            headers: {
-                                authorization: `bearer ${localStorage.getItem('token')}`
-                            }
-                        })
-                            .then(res => res.json())
-                            .then(data => {
-                                console.log(data._id);
-                                localStorage.setItem('secretCode', data?._id);
-                            })
-                    }
-                })
-        }
-    }, [email, url])
+        if (!email) return;
+        const run = async () => {
+            const currentUser = getAuth(app).currentUser;
+            if (!currentUser) return;
+            // Proves to the server that we really are signed in as this email
+            const idToken = await currentUser.getIdToken();
+            const res = await fetch(`${process.env.REACT_APP_server_url}/jwt?email=${encodeURIComponent(email)}`, {
+                headers: { authorization: `bearer ${idToken}` }
+            });
+            const data = await res.json();
+            if (!data?.token) return;
+            localStorage.setItem('token', data.token);
+
+            const providerId = currentUser.providerData[0]?.providerId;
+            const userRes = await fetch(`${process.env.REACT_APP_server_url}/users?email=${encodeURIComponent(currentUser.email)}&joinfrom=${providerId}`, {
+                headers: { authorization: `bearer ${data.token}` }
+            });
+            const dbUser = await userRes.json();
+            if (dbUser?._id) localStorage.setItem('secretCode', dbUser._id);
+            setJwtToken(data.token);
+        };
+        run().catch(err => console.error('Could not get a session token', err));
+    }, [email])
     return jwtToken;
 }

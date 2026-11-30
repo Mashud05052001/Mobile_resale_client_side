@@ -7,6 +7,7 @@ import { AuthContext } from '../../../Context/UserContext';
 import { useAuser } from '../../../CustomHook/useAuser';
 import Loading2 from '../../../Shared/Amination/Loading2';
 import MobileLoading from '../../../Shared/Amination/MobileLoading';
+import { uploadImage } from '../../../utils/uploadImage';
 
 const AddProduct = () => {
     const { user } = useContext(AuthContext);
@@ -27,57 +28,47 @@ const AddProduct = () => {
             .finally(() => setIsLoading(false));
     }, [])
 
-    const formData = new FormData();
-    const imgbbUrl = `https://api.imgbb.com/1/upload?key=${process.env.REACT_APP_imgbb_api}`;
-    // console.log(categories)
     const { register, handleSubmit, formState: { errors } } = useForm();
-    const onSubmit = data => {
-        console.log(data.model);
+    const onSubmit = async data => {
+        setError('');
         const modelCategoryInfo = categories.find(item => item.name === data.model)
         if (!modelCategoryInfo) {
             setError('Please select a valid brand.');
             return;
         }
-        const categoryId = modelCategoryInfo._id;
+        if (!sellerInfo?._id) {
+            setError('Your seller profile is still loading. Please try again in a moment.');
+            return;
+        }
         setIsLoading(true);
-        const img = data.image[0];
-        formData.append('image', img);
-        fetch(imgbbUrl, { method: "POST", body: formData })
-            .then(res => res.json())
-            .then(imgData => {
-                if (imgData.success) {
-                    const image = imgData.data.display_url;
-                    const date = format(new Date(), "PPpp");
-                    delete data.image;
-                    data["imageURL"] = image;
-                    data["uploadDate"] = date;
-                    data["sellerName"] = sellerInfo?.name;
-                    data["sellerDbId"] = sellerInfo?._id;
-                    data['categoryId'] = categoryId;
-                    data['report'] = "0";
-                    data['soldStatus'] = false;
-                    console.log(data)
-                    fetch(`${process.env.REACT_APP_server_url}/allPhones`, {
-                        method: "POST",
-                        headers: {
-                            authorization: `bearer ${localStorage.getItem('token')}`,
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify(data)
-                    })
-                        .then(res => { if (!res.ok) throw new Error(`Server responded ${res.status}`); return res.json(); })
-                        .then(data => {
-                            setIsLoading(false);
-                            toast.success('You have successfully add a products');
-                            navigate('/dashboard/products');
-                        }).catch(err => { setError(err.message); setIsLoading(false); });
-                }
-                else {
-                    setError('Image upload failed. Please try another image.');
-                    setIsLoading(false);
-                }
-            }).catch(err => { setError(err.message); setIsLoading(false); });
-
+        try {
+            const image = await uploadImage(data.image?.[0]);
+            delete data.image;
+            data["imageURL"] = image;
+            data["uploadDate"] = format(new Date(), "PPpp");
+            data["sellerName"] = sellerInfo?.name;
+            data["sellerDbId"] = sellerInfo?._id;
+            data['categoryId'] = modelCategoryInfo._id;
+            data['report'] = "0";
+            data['soldStatus'] = false;
+            data['promoteStatus'] = false;
+            const res = await fetch(`${process.env.REACT_APP_server_url}/allPhones`, {
+                method: "POST",
+                headers: {
+                    authorization: `bearer ${localStorage.getItem('token')}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(res.status === 403 ? 'Only sellers can add products.' : `Server responded ${res.status}`);
+            setIsLoading(false);
+            toast.success('You have successfully add a products');
+            navigate('/dashboard/products');
+        }
+        catch (err) {
+            setError(err.message);
+            setIsLoading(false);
+        }
     }
     return (
         <div className='mb-20'>

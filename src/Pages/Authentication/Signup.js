@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useJwtToken } from '../../CustomHook/useJwtToken';
 import Swal from 'sweetalert2';
 import Loading2 from '../../Shared/Amination/Loading2';
+import { uploadImage } from '../../utils/uploadImage';
 
 const Signup = () => {
     const [showPassword, setShowPassword] = useState(false);
@@ -40,45 +41,34 @@ const Signup = () => {
         })
     }
     const onSubmit = data => {
-        const img = data.img[0];
+        const img = data.img?.[0];
         setError('');
-        setIsLoading(true);
-        // creating imageURL
 
         if (data.password !== data.confirmPassword) { setError('Password Doesn\'t Matched'); return; }
         if (data.password.length < 8 || data.password.length > 30) { setError('Password length must be 8-30 alphabet'); return; }
         if (!/(?=.*?[A-Z])/.test(data.password)) { setError('Password must have 1 UpperCase Word'); return; }
         if (!/(?=.*?[0-9])/.test(data.password)) { setError('Password must have 1 Digit'); return; }
         if (!/(?=.*?[#?!@$%^&*-])/.test(data.password)) { setError('Password must have 1 spacial character'); return; }
-        console.log(data);
-        const formData = new FormData();
-        formData.append('image', img);
+        setIsLoading(true);
 
-        const imgbbUrl = `https://api.imgbb.com/1/upload?key=${process.env.REACT_APP_imgbb_api}`;
         // signup now
         signup(data.email, data.password)
-            .then(result => {
-                if (result?.user) {
-                    fetch(imgbbUrl, { method: "POST", body: formData })
-                        .then(res => res.json())
-                        .then(imgData => {
-                            if (imgData.success) {
-                                const image = imgData.data.display_url;
-                                updateUser(data.name, image)
-                                    .then(() => {
-                                        addUserToDB(image);
-                                    })
-                                    .catch(error => {
-                                        console.log('updateUserError', error);
-                                        setIsLoading(false);
-                                    })
-                            }
-                        })
-                }
+            .then(async result => {
+                if (!result?.user) return;
+                // A failed photo upload shouldn't block the account; the user just has no photo
+                let image = '';
+                try { image = await uploadImage(img); }
+                catch (uploadError) { toast.error(`Profile photo not saved: ${uploadError.message}`); }
+                try { await updateUser(data.name, image || null); }
+                catch (updateError) { console.log('updateUserError', updateError); }
+                addUserToDB(image);
             })
             .catch(error => {
-                if (error.message === "Firebase: Error (auth/email-already-in-use).") {
+                if (error.code === "auth/email-already-in-use") {
                     setError("This Email has already used before. Try to login or forget password")
+                }
+                else {
+                    setError(error.message);
                 }
                 setIsLoading(false);
             })
@@ -100,10 +90,18 @@ const Signup = () => {
             })
                 .then(res => res.json())
                 .then(data => {
-                    if (data.result.acknowledged) {
+                    if (data?.result?.acknowledged || data?.message === 'Users Already Added') {
                         toast.success('You Have successfully SignUp')
                         setJwtTokenEmail(data.email);
                     }
+                    else {
+                        setError(data?.message || 'Could not save your account. Please try again.');
+                        setIsLoading(false);
+                    }
+                })
+                .catch(() => {
+                    setError('Could not reach the server. Please try again.');
+                    setIsLoading(false);
                 })
         }
 

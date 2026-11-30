@@ -32,40 +32,42 @@ const Authentications = () => {
             role: 'buyer',
             joinFrom: from
         }
-        fetch(`${process.env.REACT_APP_server_url}/users`, {
+        return fetch(`${process.env.REACT_APP_server_url}/users`, {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(userInfo)
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log('mahi', data)
-                // console.log(data)
-            })
+        }).then(res => res.json())
+    }
+    // Save the user first, then get the session token (which looks the saved user up)
+    const finishSocialJoin = data => {
+        const user = data?.user;
+        if (!user) return;
+        if (!user.email) {
+            toast.error('Your account has no public email address. Please use another sign-in method.');
+            return;
+        }
+        addUserToDB(user, user.providerData[0]?.providerId)
+            .catch(error => console.log(error.message))
+            .finally(() => setJwtTokenEmail(user.email));
+    }
+    const showJoinError = error => {
+        console.log(error.message);
+        if (error.code === 'auth/account-exists-with-different-credential') {
+            toast.error('This email is already registered with another sign-in method. Please use that one.');
+        }
+        else if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+            toast.error(error.message);
+        }
     }
     const handleGoogle = event => {
         event.preventDefault();
-        googleJoin()
-            .then(data => {
-                // console.log(data.user)
-                if (data?.user) {
-                    setJwtTokenEmail(data?.user?.email);
-                    addUserToDB(data.user, data?.user?.reloadUserInfo?.providerUserInfo[0]?.providerId);
-                }
-            })
-            .catch(error => console.log(error.message))
+        googleJoin().then(finishSocialJoin).catch(showJoinError)
     }
     const handleGithub = event => {
         event.preventDefault();
-        githubJoin()
-            .then(data => {
-                if (data?.user) {
-                    addUserToDB(data.user, data?.user?.reloadUserInfo?.providerUserInfo[0]?.providerId);
-                }
-            })
-            .catch(error => console.log(error.message))
+        githubJoin().then(finishSocialJoin).catch(showJoinError)
     }
     return (
 
