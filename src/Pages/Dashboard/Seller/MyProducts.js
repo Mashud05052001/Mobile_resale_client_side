@@ -69,7 +69,11 @@ const MyProducts = () => {
                             toast.success('You have successfully promot an item')
                             refetch();
                         }
+                        else {
+                            toast.error(result?.message || 'Could not promote this item.');
+                        }
                     })
+                    .catch(() => toast.error('Could not promote this item.'))
             }
         })
     }
@@ -99,7 +103,7 @@ const MyProducts = () => {
                     <tbody>
 
                         {
-                            AllProducts.reverse().map((product, i) =>
+                            AllProducts.map((product, i) =>
                                 <tr key={i}>
                                     <td>{i + 1}</td>
                                     <td>
@@ -118,6 +122,9 @@ const MyProducts = () => {
                                     <td>{product?.uploadDate?.slice(14)}</td>
                                     <td>
                                         {
+                                            product?.soldStatus ?
+                                                <p className='text-red-600 -ml-3'>Sold</p>
+                                                :
                                             product?.promoteStatus ?
                                                 <p className='text-green-600 -ml-3'>Promoted</p>
                                                 :

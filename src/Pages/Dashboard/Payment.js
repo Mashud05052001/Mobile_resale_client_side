@@ -3,7 +3,10 @@ import { loadStripe } from '@stripe/stripe-js';
 import React from 'react';
 import CheckoutForm from './CheckoutForm';
 
-const stripePromise = loadStripe(`${process.env.REACT_APP_pk}`);
+// In demo payment mode Stripe is not used, so don't load it (an invalid key makes Stripe.js fail)
+const stripePromise = process.env.REACT_APP_PAYMENT_MODE === 'demo' || !process.env.REACT_APP_pk
+    ? null
+    : loadStripe(process.env.REACT_APP_pk);
 const Payment = ({ info, wiseList, refetch }) => {
 
     const { phone, phoneId, price, userId, _id, userName, userEmail } = info;
