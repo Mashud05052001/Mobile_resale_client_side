@@ -46,10 +46,11 @@
 - Book a phone through a booking modal (your phone number and a meet-up location)
 - **Wishlist** for saving phones for later
 - **Report** a suspicious listing to the admins
-- Online payment with **Stripe**
+- Online payment with **Stripe**, or a built-in **demo payment mode** (test card `4242 4242 4242 4242`) when Stripe isn't configured
 
 **Selling**
-- Add a product with photos (uploaded to **imgbb**), condition, prices, usage time and reason for selling
+- Add a product with a photo (resized in the browser and stored by the server), condition, prices, usage time and reason for selling
+- Sort phones by price
 - Manage your listings: see their sale status, delete them, or **advertise** them on the home page
 - See the buyers who booked your phones
 
@@ -81,7 +82,7 @@
 | Forms | [React Hook Form](https://react-hook-form.com/) |
 | Authentication | [Firebase Auth](https://firebase.google.com/docs/auth) (email, Google, GitHub) + JWT |
 | Payments | [Stripe](https://stripe.com/) (`@stripe/react-stripe-js`) |
-| Image hosting | [imgbb](https://imgbb.com/) API |
+| Image hosting | Images are stored in MongoDB by the server (`/images`) |
 | UI extras | Lottie animations, React Icons, React Hot Toast, SweetAlert2, image zoom, typewriter effect, date-fns |
 | Hosting | GitHub Pages (via GitHub Actions) and Firebase Hosting |
 
@@ -171,11 +172,11 @@ REACT_APP_appId=your_app_id
 # Backend API
 REACT_APP_server_url=https://your-server-url
 
-# imgbb (product image uploads)
-REACT_APP_imgbb_api=your_imgbb_api_key
-
-# Stripe publishable key
+# Stripe publishable key (only needed when the server uses real Stripe payments)
 REACT_APP_pk=pk_test_xxxxxxxxxxxxxxxx
+
+# Set to demo to skip loading Stripe when the server runs PAYMENT_MODE=demo
+REACT_APP_PAYMENT_MODE=demo
 ```
 
 > Everything prefixed with `REACT_APP_` is bundled into the browser build, so never put server secrets here.
