@@ -5,15 +5,26 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import UserContext from './Context/UserContext';
+import { ThemeProvider } from './Context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
 const root = ReactDOM.createRoot(document.getElementById('root'));
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+})
 root.render(
   <QueryClientProvider client={queryClient}>
-    <UserContext>
-      <App />
-      <Toaster position="top-right" reverseOrder={false} />
-    </UserContext>
+    <ThemeProvider>
+      <UserContext>
+        <App />
+        <Toaster
+          position="top-right"
+          reverseOrder={false}
+          toastOptions={{
+            className: '!bg-base-100 !text-base-content !rounded-2xl !shadow-lift !border !border-base-300',
+          }}
+        />
+      </UserContext>
+    </ThemeProvider>
   </QueryClientProvider>
 
 );

@@ -50,8 +50,8 @@ const AllBuyer = () => {
                 buyerLoading ?
                     <MobileLoading />
                     :
-                    <div className="overflow-x-auto">
-                        <table className="table w-full">
+                    <div className="surface overflow-x-auto p-2">
+                        <table className="data-table">
                             <thead>
                                 <tr >
                                     <td>No</td>
@@ -70,7 +70,7 @@ const AllBuyer = () => {
                                                 {buyer?.email ? buyer?.email : "null"}
                                             </td>
                                             <td>
-                                                <RiDeleteBinLine className='w-5 cursor-pointer h-5 text-red-600 ml-2' onClick={() => handleDelete(buyer?._id, buyer?.name)} />
+                                                <RiDeleteBinLine className='h-9 w-9 cursor-pointer rounded-full p-2 text-error transition hover:bg-error/10' onClick={() => handleDelete(buyer?._id, buyer?.name)} />
                                             </td>
                                         </tr>)
                                 }

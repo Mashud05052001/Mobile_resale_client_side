@@ -86,8 +86,8 @@ const MyProducts = () => {
                 </div>
 
             }
-            <div className={`overflow-x-auto w-full ${isLoading || deleteLoading ? '-mt-[250px] opacity-40' : 'mt-0'}`}>
-                <table className="table w-full">
+            <div className={`surface overflow-x-auto w-full p-2 transition ${isLoading || deleteLoading ? 'opacity-40' : ''}`}>
+                <table className="data-table">
                     {/* <!-- head --> */}
                     <thead>
                         <tr>
@@ -109,7 +109,7 @@ const MyProducts = () => {
                                     <td>
 
                                         <div className="avatar">
-                                            <div className=" w-12 h-12">
+                                            <div className="h-14 w-14 rounded-xl bg-white p-1 ring-1 ring-base-300">
                                                 <img src={product?.imageURL} alt='' />
                                             </div>
                                         </div>
@@ -123,19 +123,19 @@ const MyProducts = () => {
                                     <td>
                                         {
                                             product?.soldStatus ?
-                                                <p className='text-red-600 -ml-3'>Sold</p>
+                                                <span className='inline-flex rounded-full bg-error/15 px-3 py-1 text-xs font-bold text-error'>Sold</span>
                                                 :
                                             product?.promoteStatus ?
-                                                <p className='text-green-600 -ml-3'>Promoted</p>
+                                                <span className='inline-flex rounded-full bg-secondary/20 px-3 py-1 text-xs font-bold text-secondary'>★ Promoted</span>
                                                 :
-                                                <button className='-ml-7 btn btn-xs bg-primary text-black rounded-[5px]  border-none bg-opacity-50 hover:bg-opacity-100 hover:bg-primary' onClick={() => handlePromot(product._id)}>
+                                                <button className='btn btn-xs btn-primary rounded-full px-3' onClick={() => handlePromot(product._id)}>
                                                     Promote Now
                                                 </button>
                                         }
                                     </td>
                                     <th>
 
-                                        <RiDeleteBinLine className='w-5 cursor-pointer h-5 text-red-600 ml-2' onClick={() => handleDelete(product._id)} />
+                                        <RiDeleteBinLine className='h-9 w-9 cursor-pointer rounded-full p-2 text-error transition hover:bg-error/10' onClick={() => handleDelete(product._id)} />
 
                                     </th>
                                 </tr>

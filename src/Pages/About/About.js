@@ -10,23 +10,23 @@ const steps = [
 ];
 
 const About = () => (
-    <section className='my-16 max-w-4xl mx-auto'>
+    <section className='mx-auto my-12 max-w-4xl px-4 sm:px-6'>
         <h1 className='text-4xl font-bold text-center text-gradient pb-2'>About Mobile Vend</h1>
-        <p className='mt-6 text-center text-lg text-black/70'>
+        <p className='mt-6 text-center text-lg text-base-content/70'>
             Mobile Vend is a marketplace for second-hand mobile phones in Bangladesh. We connect people who want
             to sell a phone they no longer use with people looking for a good phone at a fair price.
         </p>
         <div className='mt-12 grid gap-6 sm:grid-cols-2'>
             {steps.map((step, i) => (
-                <div key={step.title} className='rounded-xl border p-6 shadow-sm'>
+                <div key={step.title} className='surface p-6'>
                     <p className='text-sm font-semibold text-primary'>Step {i + 1}</p>
                     <h2 className='mt-1 text-xl font-semibold'>{step.title}</h2>
-                    <p className='mt-2 text-black/70'>{step.text}</p>
+                    <p className='mt-2 text-base-content/70'>{step.text}</p>
                 </div>
             ))}
         </div>
         <div className='mt-12 text-center'>
-            <Link to='/categories' className='btn border-none bg-primary text-black hover:bg-secondary'>Browse phones</Link>
+            <Link to='/categories' className='btn-gradient h-12 rounded-2xl px-8'>Browse phones</Link>
         </div>
     </section>
 );

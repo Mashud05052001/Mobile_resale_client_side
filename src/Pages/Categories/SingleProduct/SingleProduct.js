@@ -1,16 +1,37 @@
 import axios from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import Loading2 from '../../../Shared/Amination/Loading2';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ImageZoom from 'react-image-zooom';
 import ModalForBuyProduct from './ModalForBuyProduct/ModalForBuyProduct';
 import { AuthContext } from '../../../Context/UserContext';
 import toast from 'react-hot-toast';
-import { MdOutlineReport } from 'react-icons/md';
-import ConfirmationModal from '../../../Shared/Modal/ConfirmationModal';
 import Swal from 'sweetalert2';
+import {
+    HiBadgeCheck, HiOutlineFlag, HiOutlineHeart, HiOutlineShoppingBag, HiOutlineLocationMarker, HiOutlineClock,
+    HiOutlineCalendar, HiOutlineShieldCheck, HiOutlineMail, HiOutlinePhone, HiChevronLeft, HiOutlineChatAlt2,
+} from 'react-icons/hi';
 import { useAuser } from '../../../CustomHook/useAuser';
-import MobileLoading from '../../../Shared/Amination/MobileLoading';
+import { conditionTone, savingPercent, shortCondition, taka } from '../../../utils/format';
+
+const Spec = ({ Icon, label, value }) => (
+    <div className='flex items-start gap-3 rounded-2xl bg-base-200/70 p-4'>
+        <span className='grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-base-100 text-primary shadow-sm'><Icon className='h-5 w-5' /></span>
+        <div className='min-w-0'>
+            <p className='text-xs font-medium text-base-content/55'>{label}</p>
+            <p className='truncate font-semibold'>{value || '—'}</p>
+        </div>
+    </div>
+);
+
+const ProductSkeleton = () => (
+    <div className='grid gap-8 lg:grid-cols-2' aria-hidden='true'>
+        <div className='skeleton aspect-square rounded-3xl' />
+        <div className='space-y-4'>
+            <div className='skeleton h-5 w-24' /><div className='skeleton h-10 w-3/4' /><div className='skeleton h-8 w-40' />
+            <div className='grid grid-cols-2 gap-3 pt-4'>{Array.from({ length: 6 }, (_, i) => <div key={i} className='skeleton h-16' />)}</div>
+        </div>
+    </div>
+);
 
 const SingleProduct = () => {
     const [phoneInfo, setPhoneInfo] = useState({});
@@ -46,14 +67,14 @@ const SingleProduct = () => {
                 setLoading(false);
             })
     }, [phoneId])
-    const { condition, imageURL, model, name, purchasedPrice, sellingPrice, sellingReason, state, status, uploadDate, usingTime, area, detailes } = phoneInfo;
-    let sortDate = '';
-    if (uploadDate) {
-        sortDate = uploadDate.slice(0, 12);
-    }
+    const { condition, imageURL, model, name, purchasedPrice, sellingPrice, sellingReason, state, status, uploadDate, usingTime, area, detailes, soldStatus } = phoneInfo;
+    const sortDate = uploadDate ? uploadDate.slice(0, 12) : '';
+    const saving = savingPercent(purchasedPrice, sellingPrice);
+    const isOwnPhone = sellerInfo.name && sellerInfo.name === user?.displayName;
+
     // handling the order section
     const handleBuy = () => {
-        if (sellerInfo.name === user?.displayName && sellerInfo.name === user?.displayName) {
+        if (isOwnPhone) {
             toast.error("You cann't buy your own product. If you want you can delete this product from dashboard");
         }
         else {
@@ -62,7 +83,7 @@ const SingleProduct = () => {
     }
     // handling the wiselist section
     const handleWiseList = () => {
-        if (sellerInfo.name === user?.displayName && sellerInfo.name === user?.displayName) {
+        if (isOwnPhone) {
             toast.error("You cann't add your own product in your wiselist. If you want you can delete this product from dashboard");
         }
         else {
@@ -95,11 +116,9 @@ const SingleProduct = () => {
                         .then(data => {
                             if (data.acknowledged) {
                                 toast.success('You have successfully added this item to your wiselist');
-                                // setShowModal(null);
                             }
                             else if (data.message === 'alreadyAdded') {
                                 toast.error("You cann't add same item multiple time. Please check your wiselist to buy.");
-                                // setShowModal(null);
                             }
                         })
                 }
@@ -108,7 +127,7 @@ const SingleProduct = () => {
     }
     // report handeling
     const handleReport = (id) => {
-        if (sellerInfo.name === user?.displayName && sellerInfo.name === user?.displayName) {
+        if (isOwnPhone) {
             toast.error("You can't report on your item");
         }
         else {
@@ -135,92 +154,108 @@ const SingleProduct = () => {
             })
         }
     }
-    console.log(sellerInfo)
-    // console.log(user?.email, user?.displayName)
-    // console.log(phoneInfo)
+
+    if (loading) return <ProductSkeleton />;
+    if (!phoneInfo?._id) {
+        return (
+            <div className='surface mx-auto max-w-lg p-10 text-center'>
+                <h1 className='text-xl font-bold'>This phone isn't available</h1>
+                <p className='mt-2 text-base-content/60'>It may have been removed by the seller.</p>
+                <Link to='/categories' className='btn btn-primary mt-6 rounded-full'>Browse phones</Link>
+            </div>
+        );
+    }
+
     return (
         <>
-            {
-                loading ?
-                    <MobileLoading />
-                    :
-                    <section className=' border-primary/80 mb-20'>
-                        {
-                            phoneInfo &&
-                            <div className='grid grid-cols-1 md:grid-cols-4 '>
+            <Link to='/categories' className='mb-5 inline-flex items-center gap-1 text-sm font-semibold text-base-content/60 hover:text-primary'>
+                <HiChevronLeft className='h-4 w-4' /> Back to all phones
+            </Link>
+            <section className='grid gap-8 lg:grid-cols-12'>
+                {/* Gallery */}
+                <div className='lg:col-span-6'>
+                    <div className='relative overflow-hidden rounded-[2rem] border border-base-300/70 bg-gradient-to-b from-white to-slate-100 p-6 shadow-soft sm:p-10'>
+                        <div className='absolute left-5 top-5 z-10 flex gap-2'>
+                            <span className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${conditionTone(condition)}`}>{shortCondition(condition)}</span>
+                            {saving > 0 && <span className='rounded-full bg-neutral px-3 py-1 text-xs font-bold text-neutral-content'>Save {saving}%</span>}
+                        </div>
+                        <div className='mx-auto flex aspect-square max-w-md items-center justify-center [&_img]:!max-h-full [&_img]:!w-auto [&_img]:object-contain'>
+                            <ImageZoom src={imageURL} alt={name} zoom='200' />
+                        </div>
+                        <p className='mt-2 text-center text-xs text-slate-400'>Hover or tap the photo to zoom</p>
+                    </div>
+                </div>
 
-                                {/* products info */}
-                                <div className='col-span-3 px-3 md:px-10'>
-                                    <div className='relative bg-primary/20 rounded-lg h-96 flex justify-center py-5'>
-                                        <ImageZoom src={imageURL} alt="A image to apply the ImageZoom plugin" width='430' className='border-2 border-gray-200 rounded-xl' />
-                                        <div className='absolute h-8 w-8 -top-1.5 -left-1.5'>
-                                            <MdOutlineReport className='h-6 w-6 bg-warning rounded-full cursor-pointer text-white' onClick={() => handleReport(phoneInfo?._id)} />
-                                        </div>
-                                        {/* <img src={imageURL} alt="" className='h-full rounded-md ' /> */}
+                {/* Info */}
+                <div className='lg:col-span-6'>
+                    <p className='text-sm font-bold uppercase tracking-wider text-primary'>{model}</p>
+                    <h1 className='mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl'>{name}</h1>
+                    <div className='mt-4 flex flex-wrap items-end gap-3'>
+                        <p className='text-4xl font-extrabold tracking-tight text-primary'>{taka(sellingPrice)}</p>
+                        {Number(purchasedPrice) > Number(sellingPrice) &&
+                            <p className='pb-1 text-base-content/45'>Bought for <span className='line-through'>{taka(purchasedPrice)}</span></p>}
+                    </div>
 
-                                    </div>
-                                    <div className='mt-3'>
-                                        <div className='flex justify-between items-center'>
-                                            <h1 className='text-gradient text-2xl sm:text-3xl font-bold'>Tk  {sellingPrice}/=</h1>
-                                            <p className='font-medium text-xs sm:text-sm'><span className='mr-2 font-base text-gray-500'>Upload Date : </span> {sortDate}</p>
-                                        </div>
-                                        <div className='mt-8 text-sm md:grid gap-y-4'>
-                                            <div className='font-medium'><span className='mr-2 font-base text-gray-500'>Condition:</span> {condition}</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Brand:</span> {model}</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Model:</span> {name}</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Authenticity:</span> {status}</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Used:</span> {usingTime} Months</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Location:</span> {area}, {state}</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Purchased Price:</span> {purchasedPrice}/=</div>
-                                            <div className='font-medium mt-3 md:mt-0'><span className='mr-2 font-base text-gray-500'>Location:</span> {area}, {state}</div>
-                                            <div className='font-medium mt-3 md:mt-0 col-span-2'><span className='mr-2 font-base text-gray-500'>Selling Reason:</span> {sellingReason}</div>
-                                            <div className=' col-span-2 '><span className='mr-2 font-medium text-gray-500 block mt-6'>Description:</span>
-                                                <div className='mt-3 border-2 p-3 rounded-md h-40 w-[55%] overflow-auto'>
-                                                    {detailes}
-                                                </div>
-                                            </div>
+                    <div className='mt-6 grid grid-cols-2 gap-3'>
+                        <Spec Icon={HiOutlineShieldCheck} label='Authenticity' value={status} />
+                        <Spec Icon={HiOutlineClock} label='Used' value={usingTime ? `${usingTime} Months` : ''} />
+                        <Spec Icon={HiOutlineLocationMarker} label='Location' value={`${area}, ${state}`} />
+                        <Spec Icon={HiOutlineCalendar} label='Listed on' value={sortDate} />
+                    </div>
 
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* seller info */}
-                                <div className='md:pl-3 mt-16 md:mt-0'>
-                                    <div className=''>
-                                        <div className='flex justify-between items-center'>
-                                            <div className='relative'>
-                                                <p className='text-xl font-semibold'>{sellerInfo?.name}</p>
-                                                {
-                                                    (sellerInfo?.status === 'verified') &&
-                                                    <div title='The Seller Is Verified'>
-                                                        <img src="https://i.ibb.co/7gs9d4q/correct-removebg-preview.png" alt="" className='w-8 h-5 absolute top-0 -right-8 cursor-pointer ' />
-                                                    </div>}
-                                            </div>
-                                            <h1 className='text-sm font-medium'>-Seller Info</h1>
-                                        </div>
-                                        <div className='mt-3'>
-                                        </div>
-                                        <div tabIndex={0} className="mt-5 collapse collapse-arrow border -py-4 border-base-300 bg-base-100 rounded-md">
-                                            <div className="collapse-title text-md font-medium">
-                                                Contact With Seller
-                                            </div>
-                                            <div className="collapse-content">
-                                                <p>Email: {sellerInfo?.email}</p>
-                                                <p>Contact:  {phoneInfo?.sellerNumber}</p>
-                                            </div>
+                    <div className='mt-6 rounded-2xl border border-base-300/70 p-5'>
+                        <p className='text-xs font-bold uppercase tracking-wider text-base-content/50'>Reason for selling</p>
+                        <p className='mt-1 font-semibold'>{sellingReason}</p>
+                        {detailes && <>
+                            <p className='mt-4 text-xs font-bold uppercase tracking-wider text-base-content/50'>Description</p>
+                            <p className='mt-1 whitespace-pre-line text-sm leading-relaxed text-base-content/75'>{detailes}</p>
+                        </>}
+                    </div>
 
-                                        </div>
-                                        <div className='mt-8 text-center flex justify-around items-center md:block'>
-                                            <label htmlFor="phoneBuyModal" onClick={() => handleBuy()} className="btn btn-sm w-40 text-white btn-secondary">
-                                                Buy This Phone
-                                            </label>
-                                            <button className='btn btn-sm w-40 text-white btn-secondary md:mt-3' onClick={() => handleWiseList()}  >Add My Wiselist</button>
-                                        </div>
-                                    </div>
+                    {/* Seller */}
+                    <div className='surface mt-6 p-5'>
+                        <div className='flex items-center justify-between gap-3'>
+                            <div className='flex items-center gap-3'>
+                                <span className='grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-primary to-fuchsia-500 text-lg font-bold text-white'>
+                                    {(sellerInfo?.name || '?')[0]}
+                                </span>
+                                <div>
+                                    <p className='flex items-center gap-1 font-bold'>
+                                        {sellerInfo?.name}
+                                        {(sellerInfo?.status === 'verified') && <HiBadgeCheck title='The Seller Is Verified' className='h-5 w-5 text-accent' />}
+                                    </p>
+                                    <p className='text-xs text-base-content/55'>{sellerInfo?.status === 'verified' ? 'Verified seller' : 'Seller'}</p>
                                 </div>
                             </div>
-                        }
-                    </section>
-            }
+                            <HiOutlineChatAlt2 className='h-6 w-6 text-base-content/30' />
+                        </div>
+                        <div className='mt-4 grid gap-2 text-sm sm:grid-cols-2'>
+                            <a href={`mailto:${sellerInfo?.email}`} className='flex items-center gap-2 truncate rounded-xl bg-base-200/70 px-3 py-2.5 hover:text-primary'>
+                                <HiOutlineMail className='h-4 w-4 shrink-0' /> <span className='truncate'>{sellerInfo?.email}</span>
+                            </a>
+                            <a href={`tel:${phoneInfo?.sellerNumber}`} className='flex items-center gap-2 rounded-xl bg-base-200/70 px-3 py-2.5 hover:text-primary'>
+                                <HiOutlinePhone className='h-4 w-4 shrink-0' /> {phoneInfo?.sellerNumber}
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Actions */}
+                    {soldStatus
+                        ? <div className='mt-6 rounded-2xl bg-error/10 p-4 text-center font-bold text-error'>This phone has already been sold</div>
+                        : <div className='mt-6 flex flex-wrap gap-3'>
+                            <label htmlFor="phoneBuyModal" onClick={() => handleBuy()} className='btn-gradient h-14 flex-1 cursor-pointer rounded-2xl text-base'>
+                                <HiOutlineShoppingBag className='mr-2 h-5 w-5' /> Buy This Phone
+                            </label>
+                            <button className='btn h-14 rounded-2xl border-base-300 bg-base-100 px-6 text-base text-base-content hover:border-primary hover:bg-base-100' onClick={() => handleWiseList()}>
+                                <HiOutlineHeart className='mr-2 h-5 w-5' /> Add My Wiselist
+                            </button>
+                        </div>}
+                    <button type='button' data-testid='report-button' onClick={() => handleReport(phoneInfo?._id)}
+                        className='mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-base-content/50 hover:text-error'>
+                        <HiOutlineFlag className='h-4 w-4' /> Report this listing
+                    </button>
+                </div>
+            </section>
             {
                 showModal &&
                 <ModalForBuyProduct userName={user?.displayName} userEmail={user?.email} sellerInfo={sellerInfo}

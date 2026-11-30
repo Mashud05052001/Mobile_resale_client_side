@@ -1,52 +1,33 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { HiArrowRight } from 'react-icons/hi';
+import bannerImg from '../../media/Images/Pictures/HomeBanner.png';
 
+// Closing call to action: sell a phone, or get help
 const ComplainSection = () => {
     return (
-        <div className=' max-w-screen-xl mx-auto mt-12 rounded-xl my-16  botder-b-2 pb-16 border-gray-800/5 shadow-sm'>
-            <h1 className='text-3xl font-bold text-gradient text-center mb-8'>
-                Complain Here
-            </h1>
-            <div className='flex flex-col md:flex-row md:justify-between'>
-                <div className='flex justify-center '>
-                    <img src="https://i.ibb.co/zGPDbzf/ezgif-com-gif-maker-removebg-preview.png" alt="" className='opacity-80' />
+        <section className='relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-violet-600 to-fuchsia-600 px-6 py-12 text-white shadow-lift sm:px-12 md:py-16'>
+            <div className='absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-2xl' aria-hidden='true' />
+            <div className='absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-secondary/30 blur-3xl' aria-hidden='true' />
+            <div className='relative grid items-center gap-10 md:grid-cols-5'>
+                <div className='md:col-span-3'>
+                    <h2 className='text-3xl font-extrabold tracking-tight md:text-4xl'>Got a phone in a drawer? Turn it into cash.</h2>
+                    <p className='mt-3 max-w-lg text-white/80'>List it in under two minutes and reach buyers across Bangladesh. Have a problem with a seller? Our team is one message away.</p>
+                    <div className='mt-7 flex flex-wrap gap-3'>
+                        <Link to='/dashboard/addProduct' className='btn h-12 rounded-2xl border-0 bg-white px-6 text-primary hover:bg-white/90'>
+                            Start selling <HiArrowRight className='ml-1 h-5 w-5' />
+                        </Link>
+                        <Link to='/contactUs' className='btn h-12 rounded-2xl border-white/40 bg-white/10 px-6 text-white hover:border-white hover:bg-white/20'>
+                            Report a problem
+                        </Link>
+                    </div>
                 </div>
-                <div className='grid grid-cols-2 gap-x-8 mt-6'>
-                    <div className="form-control h-20 ">
-                        <label className="label">
-                            <span className="label-text">Seller Name</span>
-                        </label>
-                        <input type="text" placeholder="name" className="input input-bordered" required
-                        />
-                    </div>
-                    <div className="form-control h-20">
-                        <label className="label">
-                            <span className="label-text">Seller Email</span>
-                        </label>
-                        <input type="text" placeholder="email" className="input input-bordered" required
-                        />
-                    </div>
-                    <div className="form-control col-span-2 " >
-                        <label className="label">
-                            <span className="label-text">Description</span>
-                        </label>
-                        <textarea type="text" placeholder="Enter the issue detailes here..." className="textarea textarea-bordered" required
-                        />
-                    </div>
-                    <button type="submit"
-                        className='btn text-white btn-secondary mt-2 w-full '
-                        onClick={() => alert("This Section Will Be Updated Later")}
-                    >
-                        Submit Here
-                    </button>
+                <div className='hidden md:col-span-2 md:block'>
+                    <img src={bannerImg} alt='' className='mx-auto max-h-64 -rotate-6 drop-shadow-2xl' />
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 
 export default ComplainSection;
-
-
-
-// https://i.ibb.co/NFFcrYw/ezgif-com-gif-maker-1-removebg-preview.png
-// https://i.ibb.co/zGPDbzf/ezgif-com-gif-maker-removebg-preview.png

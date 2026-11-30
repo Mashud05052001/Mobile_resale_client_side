@@ -138,7 +138,7 @@ const CheckoutForm = ({ info, wiseList, refetch }) => {
         <button
             type="submit"
             disabled={disabled}
-            className='mx-auto md:mx-0 mt-8 btn btn-sm border-none rounded-md float-right w-32 text-black  tracking-wide text-md font-semibold  bg-gradient-to-r from-secondary via-primary to-primary hover:from-primary hover:via-secondary hover:to-secondary'
+            className='btn-gradient mt-5 h-12 w-full rounded-2xl text-base'
         >
             {processing ? 'Paying...' : 'Pay Now'}
         </button>
@@ -149,23 +149,23 @@ const CheckoutForm = ({ info, wiseList, refetch }) => {
             {
                 demoMode ?
                     <form onSubmit={handleDemoSubmit} className='relative'>
-                        <p className='mb-3 rounded-md bg-yellow-50 p-2 text-xs text-yellow-800'>
+                        <p className='mb-4 rounded-2xl border border-secondary/30 bg-secondary/10 p-3 text-xs text-base-content/80'>
                             Test mode: no real money is charged. Use card <b>4242 4242 4242 4242</b>, any future date and any CVC.
                         </p>
                         <input
                             aria-label='Card number' placeholder='Card number' inputMode='numeric' autoComplete='cc-number'
-                            className='input input-bordered input-sm w-full'
+                            className='field'
                             value={demoCard.number}
                             onChange={e => setDemoCard({ ...demoCard, number: e.target.value })} />
-                        <div className='mt-2 grid grid-cols-2 gap-2'>
+                        <div className='mt-3 grid grid-cols-2 gap-3'>
                             <input
                                 aria-label='Expiry date' placeholder='MM/YY' autoComplete='cc-exp'
-                                className='input input-bordered input-sm w-full'
+                                className='field'
                                 value={demoCard.expiry}
                                 onChange={e => setDemoCard({ ...demoCard, expiry: e.target.value })} />
                             <input
                                 aria-label='CVC' placeholder='CVC' inputMode='numeric' autoComplete='cc-csc'
-                                className='input input-bordered input-sm w-full'
+                                className='field'
                                 value={demoCard.cvc}
                                 onChange={e => setDemoCard({ ...demoCard, cvc: e.target.value })} />
                         </div>
@@ -196,8 +196,8 @@ const CheckoutForm = ({ info, wiseList, refetch }) => {
             }
             {
                 success &&
-                <div className='mt-2'>
-                    <p className='text-green-600'>{success}</p>
+                <div className='mt-4 rounded-2xl bg-success/10 p-4 text-sm'>
+                    <p className='font-bold text-success'>{success}</p>
                     <p>Your TransactionId: &nbsp;
                         <span className='font-semibold'>
                             {transactionId}

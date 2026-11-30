@@ -2,14 +2,16 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Footer from '../Shared/Footer/Footer';
 import Navbar from '../Shared/Navbar/Navbar';
+import ScrollToTop from '../Shared/ScrollToTop/ScrollToTop';
 
 const Main = () => {
     return (
-        <div>
+        <div className='flex min-h-screen flex-col'>
+            <ScrollToTop />
             <Navbar />
-            <div className='min-h-screen'>
+            <main className='flex-1'>
                 <Outlet />
-            </div>
+            </main>
             <Footer />
         </div>
     );

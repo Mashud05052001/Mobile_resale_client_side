@@ -11,6 +11,7 @@ import { useJwtToken } from '../../CustomHook/useJwtToken';
 import Swal from 'sweetalert2';
 import Loading2 from '../../Shared/Amination/Loading2';
 import { uploadImage } from '../../utils/uploadImage';
+import { HiOutlineShoppingBag, HiOutlineTag } from 'react-icons/hi';
 
 const Signup = () => {
     const [showPassword, setShowPassword] = useState(false);
@@ -112,96 +113,69 @@ const Signup = () => {
     }
     return (
         <div>
-            {
-                isLoading &&
-                <div className='relative text-center w-full'>
-                    <div className='absolute -top-[95px] md:-top-[95px] right-[10%] sm:right-[25%]'>
-                        <Loading />
+            <h1 className='text-2xl font-extrabold tracking-tight'>Create your account</h1>
+            <p className='mt-1 text-sm text-base-content/60'>Join as a buyer to shop, or as a seller to list your phones.</p>
+            <form onSubmit={handleSubmit(onSubmit)} className={`mt-6 space-y-4 transition ${isLoading ? 'pointer-events-none opacity-60' : ''}`}>
+                <fieldset>
+                    <legend className='field-label'>I want to</legend>
+                    <div className='grid grid-cols-2 gap-3'>
+                        {[['buyer', 'Buy phones', HiOutlineShoppingBag], ['seller', 'Sell phones', HiOutlineTag]].map(([value, label, Icon]) => (
+                            <label key={value} className='cursor-pointer'>
+                                <input type='radio' value={value} className='peer sr-only' defaultChecked={value === 'buyer'} {...register('role')} required />
+                                <span className='flex items-center gap-3 rounded-2xl border-2 border-base-300 bg-base-100 p-3.5 font-semibold transition peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary peer-focus-visible:ring-4 peer-focus-visible:ring-primary/20'>
+                                    <Icon className='h-5 w-5' /> {label}
+                                </span>
+                            </label>
+                        ))}
                     </div>
-                </div>
-            }
-            <form onSubmit={handleSubmit(onSubmit)} className={`mb-6 ${isLoading ? 'opacity-60 ' : 'opacity-100'}`}>
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 mt-5'>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Name</span>
-                        </label>
-                        <input type="text" placeholder="name" className="input input-bordered" required
+                </fieldset>
+                <div className='grid gap-4 sm:grid-cols-2'>
+                    <label className='block'>
+                        <span className='field-label'>Full name</span>
+                        <input type="text" placeholder="Your name" className="field" required autoComplete='name'
                             {...register('name')}
                         />
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Email</span>
-                        </label>
-                        <input type="email" placeholder="email" className="input input-bordered" required
+                    </label>
+                    <label className='block'>
+                        <span className='field-label'>Email</span>
+                        <input type="email" placeholder="you@example.com" className="field" required autoComplete='email'
                             {...register('email')}
                         />
-                    </div>
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Password</span>
-                        </label>
-                        <input type={`${showPassword ? 'text' : 'password'}`} placeholder="password" className="input input-bordered" required
+                    </label>
+                    <label className='block'>
+                        <span className='field-label flex items-center gap-1'>Password
+                            <button type='button' onClick={showPasswordInformation} aria-label='Password rules' className='grid h-4 w-4 place-items-center rounded-full bg-primary/15 text-primary'><BsInfoLg className='h-2.5 w-2.5' /></button>
+                        </span>
+                        <input type={`${showPassword ? 'text' : 'password'}`} placeholder="8+ characters" className="field" required autoComplete='new-password'
                             {...register('password')}
                         />
-                    </div>
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Confirm Password</span>
-                        </label>
-                        <input type={`${showPassword ? 'text' : 'password'}`} placeholder="confirm password" className="input input-bordered" required
-                            {...register('confirmPassword')}
-                        />
-                        <div className='absolute right-3 bottom-3.5 cursor-pointer text-accent'
-                            onClick={() => setShowPassword(!showPassword)}>
-                            {
-                                showPassword ?
-                                    <FaEyeSlash />
-                                    :
-                                    <FaEye />
-                            }
-                        </div>
-                        <div className='absolute  right-2 top-2.5 text-warning bg-primary/20 rounded-full cursor-pointer' onClick={showPasswordInformation}>
-                            <BsInfoLg />
-                        </div>
-                    </div>
-
-
-
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Profile Picture</span>
-                        </label>
-                        <input type="file" accept='image/*' required className='border-2 py-2 rounded-lg profilePicture'
-                            {...register('img')}
-                        />
-                    </div>
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Create Account As A</span>
-                        </label>
-                        <select className="select select-bordered w-full font-normal max-w-xs"
-                            {...register('role')} required
-                        >
-                            <option value='buyer'>Buyer</option>
-                            <option value='seller'>Seller</option>
-
-                        </select>
-                    </div>
+                    </label>
+                    <label className='block'>
+                        <span className='field-label'>Confirm password</span>
+                        <span className='relative block'>
+                            <input type={`${showPassword ? 'text' : 'password'}`} placeholder="Repeat password" className="field pr-11" required autoComplete='new-password'
+                                {...register('confirmPassword')}
+                            />
+                            <button type='button' aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+                                className='absolute right-3 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-primary'
+                                onClick={() => setShowPassword(!showPassword)}>
+                                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                            </button>
+                        </span>
+                    </label>
                 </div>
-                <div className=' label-text-alt mt-4 '>
-                    <p className='ml-1 text-red-600'>
-                        {
-                            error && <span className='absolute'>Error: {error}</span>
-                        }
-                    </p>
-                </div>
-                <button type="submit" className='btn text-white btn-secondary mt-8 w-full'>
-                    Sign Up Here
+                <p className='text-xs text-base-content/50'>Use 8–30 characters with an uppercase letter, a number and a symbol (#?!@$%^&*-).</p>
+                <label className='block'>
+                    <span className='field-label'>Profile picture</span>
+                    <input type="file" accept='image/*' required
+                        className='file-input file-input-bordered w-full border-base-300 bg-base-100 file:border-0 file:bg-primary/10 file:text-primary'
+                        {...register('img')}
+                    />
+                </label>
+                {error && <p className='rounded-xl bg-error/10 px-4 py-3 text-sm font-medium text-error'>{error}</p>}
+                <button type="submit" className='btn-gradient h-12 w-full rounded-2xl text-base'>
+                    {isLoading ? 'Creating your account…' : 'Sign Up Here'}
                 </button>
-
-
             </form>
         </div>
     );

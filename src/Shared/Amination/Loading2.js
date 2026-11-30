@@ -1,15 +1,6 @@
 import React from 'react';
-import Lottie from "lottie-react";
-import groovyWalkAnimation from "../../media/Json Animation/roundLoading.json";
+import MobileLoading from './MobileLoading';
 
-const Loading2 = () => {
-    return (
-        <section className='mx-auto w-full flex justify-center '>
-            <div className='w-40 mt-10'>
-                <Lottie animationData={groovyWalkAnimation} />
-            </div>
-        </section>
-    );
-};
+const Loading2 = () => <MobileLoading />;
 
 export default Loading2;

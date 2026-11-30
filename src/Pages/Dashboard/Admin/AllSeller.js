@@ -66,12 +66,12 @@ const AllSeller = () => {
                     <>
                         {
                             sellerCount === 0 ?
-                                <p className='text-3xl md:text-4xl mt-10 text-center font-semibold text-gradient w-[80%] md:w-[70%] mx-auto'>
+                                <p className='surface mx-auto mt-2 max-w-xl px-8 py-14 text-center text-lg font-semibold text-base-content/60'>
                                     There are no seller available in your website
                                 </p>
                                 :
-                                <div className="overflow-x-auto">
-                                    <table className="table w-full">
+                                <div className="surface overflow-x-auto p-2">
+                                    <table className="data-table">
                                         <thead>
                                             <tr >
                                                 <th>No</th>
@@ -90,17 +90,17 @@ const AllSeller = () => {
                                                         <td>{seller?.email}</td>
                                                         {
                                                             seller?.status ?
-                                                                <td className='text-green-500 -ml-5' >Verified</td>
+                                                                <td><span className='inline-flex items-center gap-1 rounded-full bg-success/15 px-3 py-1 text-xs font-bold text-success'>✓ Verified</span></td>
                                                                 :
                                                                 <td>
-                                                                    <button className='btn btn-xs -ml-5 btn-primary '
+                                                                    <button className='btn btn-xs btn-primary rounded-full px-3'
                                                                         onClick={() => handleStatusChange(seller?._id, seller?.name)}>
                                                                         Verify Now
                                                                     </button>
                                                                 </td>
                                                         }
                                                         <td>
-                                                            <RiDeleteBinLine className='w-5 cursor-pointer h-5 text-red-600 ml-2' onClick={() => handleDelete(seller?._id, seller?.name)} />
+                                                            <RiDeleteBinLine className='h-9 w-9 cursor-pointer rounded-full p-2 text-error transition hover:bg-error/10' onClick={() => handleDelete(seller?._id, seller?.name)} />
                                                         </td>
                                                     </tr>)
                                             }

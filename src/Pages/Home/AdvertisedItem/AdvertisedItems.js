@@ -1,35 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import toast from 'react-hot-toast';
-import AllPhones from '../../../Shared/PhonesShow/AllPhones';
+import AllPhones, { PhoneCardSkeleton } from '../../../Shared/PhonesShow/AllPhones';
+import { PhoneGridLayout } from '../../../Shared/PhonesShow/InfinitePhoneGrid';
+import SectionHeading from '../../../Shared/SectionHeading/SectionHeading';
 
-const AdvertisedItems = ({ allPromotePhone = [] }) => {
-    // const { data: allPromotePhone = [], usLoading, refetch } = useQuery({
-    //     queryKey: ['allPhones'],
-    //     queryFn: () => fetch(`${process.env.REACT_APP_server_url}/allPhones?need=promoteItems`, {
-    //         headers: {
-    //             authorization: `bearer ${localStorage.getItem('token')}`,
-    //         }
-    //     }).then(res => res.json())
-    // })
-    // console.log(allPromotePhone)
+// Phones that sellers have promoted
+const AdvertisedItems = ({ allPromotePhone = [], loading }) => {
+    if (!loading && allPromotePhone.length === 0) return null;
     return (
-        <div className='my-16  border-b-2  border-gray-800/5 pb-16 rounded-md shadow-sm'>
-            <div className='flex overflow-hidden justify-center items-center '>
-                <h1 className='text-4xl pb-2 font-bold text-black/70 text-gradient'>Top Products</h1>
-                <div className='tooltip tooltip-right' data-tip='Promoted Products'>
-                    <img src="https://i.ibb.co/F8H1j80/gold-medal.png" alt="" className='w-16 rounded-full ml-5' />
-                </div>
-            </div>
-            <div>
-                <div className='-ml-1.5 sm:ml-0 mt-14 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8 md:gap-y-16 '>
-                    {
-                        (allPromotePhone.length > 0) &&
-                        allPromotePhone.map(phone => <AllPhones key={phone?._id} phoneInfo={phone} promoteIcon={false} />)
-                    }
-                </div>
-            </div>
-        </div>
+        <section className='relative'>
+            <div className='absolute -inset-x-4 -inset-y-8 -z-10 rounded-[2.5rem] bg-gradient-to-br from-secondary/10 via-transparent to-primary/10 sm:-inset-x-8' aria-hidden='true' />
+            <SectionHeading eyebrow='★ Featured' title='Top Products' text='Hand-picked listings promoted by our sellers.' linkTo='/categories' />
+            <PhoneGridLayout>
+                {loading
+                    ? Array.from({ length: 4 }, (_, i) => <PhoneCardSkeleton key={i} />)
+                    : allPromotePhone.slice(0, 8).map(phone => <AllPhones key={phone?._id} phoneInfo={phone} promoteIcon={false} />)}
+            </PhoneGridLayout>
+        </section>
     );
 };
 

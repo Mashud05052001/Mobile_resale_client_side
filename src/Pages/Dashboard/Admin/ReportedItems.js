@@ -47,8 +47,8 @@ const ReportedItems = () => {
                 itemsLoading ?
                     <MobileLoading />
                     :
-                    <div className="overflow-x-auto">
-                        <table className="table w-full">
+                    <div className="surface overflow-x-auto p-2">
+                        <table className="data-table">
                             <thead>
                                 <tr >
                                     <td>No</td>
@@ -65,13 +65,13 @@ const ReportedItems = () => {
                                         <tr key={item?._id}>
                                             <td>{i + 1}</td>
                                             <td>
-                                                <img src={item?.imageURL} alt="" className='w-16 rounded-lg shadow-sm' />
+                                                <img src={item?.imageURL} alt="" className='h-14 w-14 rounded-xl bg-white object-contain p-1 ring-1 ring-base-300' />
                                             </td>
                                             <td>{item?.name}</td>
                                             <td>{item?.sellingPrice}/=</td>
-                                            <td className='pl-14 font-semibold text-red-600'>{item?.report}</td>
+                                            <td className='font-bold text-error'>{item?.report}</td>
                                             <td>
-                                                <RiDeleteBinLine className='w-5 cursor-pointer h-5 text-red-600 ml-2' onClick={() => handleDelete(item?._id, item?.name)} />
+                                                <RiDeleteBinLine className='h-9 w-9 cursor-pointer rounded-full p-2 text-error transition hover:bg-error/10' onClick={() => handleDelete(item?._id, item?.name)} />
                                             </td>
                                         </tr>)
                                 }

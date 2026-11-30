@@ -1,48 +1,30 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query'
-import '../../../Shared/css/commonTextGradient.css'
-import Loading2 from '../../../Shared/Amination/Loading2';
-const HomeCategories = ({ categories = [] }) => {
-    // const { data: categories = [], isLoading, refetch } = useQuery({
-    //     queryKey: ['categories'],
-    //     queryFn: async () => {
-    //         const res = await fetch(`${process.env.REACT_APP_server_url}/categories?number=5`);
-    //         const data = await res.json();
-    //         return data;
-    //     }
-    // })
-    // console.log(categories);
-    return (
-        <div className='my-16 border-b-2  border-gray-800/5 pb-16 rounded-md shadow-sm'>
-            <h1 className='text-4xl text-center w-48  mx-auto pb-2 font-bold text-black/70 text-gradient'>Categories</h1>
-            {/* {
-                isLoading ?
-                    <Loading2 />
-                    : */}
-            <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mt-10  gap-x-5 gap-y-0 md:gap-y-12'>
-                {/* categories.sort(() => Math.random() - Math.random()).slice(0, 5).map((item, i) */}
-                {categories.slice(0, 5).map((item, i) =>
-                    <Link to={`/categories/${item._id}`} key={i} className='btn h-56 btn-ghost hover:bg-primary/50 rounded-xl'>
-                        <div className='text-center mx-auto '>
-                            <div >
-                                <img src={item.image} alt="" className='w-40  mx-auto rounded-3xl' />
-                            </div>
-                            <p className='mt-5 text-[20px] text-black/60 font-bold'>{item.name}</p>
-                        </div>
-                    </Link>
-                )}
-            </div>
-            {/* } */}
+import { HiArrowRight } from 'react-icons/hi';
+import SectionHeading from '../../../Shared/SectionHeading/SectionHeading';
 
-            <div className='text-center'>
-                <Link to='/categories'>
-                    <button className=' mx-auto md:mx-0 mt-12  btn border-none rounded-xl p-3 text-center w-52 text-black  tracking-wide text-md font-bold  bg-gradient-to-r from-secondary via-primary to-primary hover:from-primary hover:via-secondary hover:to-secondary'>
-                        See All Categories
-                    </button>
-                </Link>
+const HomeCategories = ({ categories = [], loading }) => {
+    return (
+        <section>
+            <SectionHeading eyebrow='Shop by brand' title='Categories' text='Pick a brand to see every phone our sellers have listed for it.' linkTo='/categories' linkLabel='See All Categories' />
+            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5'>
+                {loading
+                    ? Array.from({ length: 10 }, (_, i) => <div key={i} className='skeleton h-36 rounded-3xl' />)
+                    : categories.map(item =>
+                        <Link to={`/categories/${item._id}?name=${item.name}`} key={item._id}
+                            className='group relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border border-base-300/70 bg-base-100 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift'>
+                            <span className='absolute inset-x-0 -top-10 mx-auto h-24 w-24 rounded-full bg-primary/10 blur-2xl transition group-hover:bg-primary/25' aria-hidden='true' />
+                            <span className='relative grid h-16 w-16 place-items-center rounded-2xl bg-white shadow-inner ring-1 ring-base-300/70'>
+                                <img src={item.image} alt='' className='h-9 w-9 object-contain transition duration-300 group-hover:scale-110' />
+                            </span>
+                            <span className='relative flex items-center gap-1 font-bold'>
+                                {item.name}
+                                <HiArrowRight className='h-4 w-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100' />
+                            </span>
+                        </Link>
+                    )}
             </div>
-        </div>
+        </section>
     );
 };
 

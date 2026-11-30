@@ -1,85 +1,40 @@
 import { useQueries } from '@tanstack/react-query';
 import axios from 'axios';
-import React, { useEffect, useState } from 'react';
-import Loading2 from '../../Shared/Amination/Loading2';
-import MobileLoading from '../../Shared/Amination/MobileLoading';
+import React from 'react';
 import AdvertisedItems from './AdvertisedItem/AdvertisedItems';
 import ComplainSection from './ComplainSection';
 import FaqSection from './FaqSection';
 import HomeBanner from './HomeBanner/HomeBanner';
 import HomeCategories from './HomeCategories.js/HomeCategories';
+import LatestPhones from './LatestPhones';
+import HowItWorks from './HowItWorks';
 import ServerError from '../../Shared/ServerError/ServerError';
 
-const Home = () => {
-    // const { data: categories = [], data: allPromotePhone = [], isLoading, refetch } = useQueries({
-    //     queries: [
-    //         {
-    //             queryKey: ['categories'],
-    //             queryFn: async () => {
-    //                 // axios.get(`${process.env.REACT_APP_server_url}/categories?number=5`)
-    //                 //     .then(res => res.data);
-    //                 const res = await fetch(`${process.env.REACT_APP_server_url}/categories?number=5`);
-    //                 const data = await res.json();
-    //                 return data;
-    //             },
-    //         },
-    //         {
-    //             queryKey: ['allPhones'],
-    //             queryFn: async () => {
-    //                 // axios.get(``)
-    //                 const res = await fetch(`${process.env.REACT_APP_server_url}/allPhones?need=promoteItems`, {
-    //                     authorization: `bearer ${localStorage.getItem('token')}`,
-    //                 });
-    //                 const data = await res.json();
-    //                 return data;
-    //             },
-    //         },
-    //     ]
-    // })
-    const [categories = [], allPromotePhone = []] = useQueries({
-        queries: [
-            {
-                queryKey: ['categories'],
-                queryFn: () =>
-                    axios
-                        .get(`${process.env.REACT_APP_server_url}/categories?number=5`)
-                        .then((res) => res.data),
-                retry: 1,
-            },
+const get = path => axios.get(`${process.env.REACT_APP_server_url}${path}`).then(res => res.data);
 
-            {
-                queryKey: ['allPhones'],
-                queryFn: () =>
-                    axios
-                        .get(`${process.env.REACT_APP_server_url}/allPhones?need=promoteItems`, {
-                            authorization: `bearer ${localStorage.getItem('token')}`,
-                        })
-                        .then((res) => res.data),
-                retry: 1,
-            }
+const Home = () => {
+    const [categories, allPromotePhone, latest, stats] = useQueries({
+        queries: [
+            { queryKey: ['categories'], queryFn: () => get('/categories'), retry: 1, staleTime: 10 * 60 * 1000 },
+            { queryKey: ['allPhones', 'promoted'], queryFn: () => get('/allPhones?need=promoteItems'), retry: 1 },
+            { queryKey: ['phones', 'latest'], queryFn: () => get('/allPhones?page=1&limit=8&sort=new'), retry: 1 },
+            { queryKey: ['stats'], queryFn: () => get('/stats'), retry: 1 },
         ],
     });
-
+    const failed = categories.isError || allPromotePhone.isError;
 
     return (
-        <div className=''>
-            {
-                (categories?.isLoading || allPromotePhone?.isLoading)
-                    ?
-                    <MobileLoading />
-                    :
-                    <>
-                        <HomeBanner />
-                        {
-                            (categories?.isError || allPromotePhone?.isError) && <ServerError />
-                        }
-                        <HomeCategories categories={Array.isArray(categories?.data) ? categories?.data : []} />
-                        <AdvertisedItems allPromotePhone={Array.isArray(allPromotePhone?.data) ? allPromotePhone?.data : []} />
-                        <FaqSection />
-                        <ComplainSection />
-                    </>
-            }
-
+        <div>
+            <HomeBanner stats={stats.data} />
+            <div className='mx-auto max-w-7xl space-y-24 px-4 sm:px-6 lg:px-8'>
+                {failed && <ServerError />}
+                <HomeCategories categories={Array.isArray(categories?.data) ? categories.data : []} loading={categories.isLoading} />
+                <AdvertisedItems allPromotePhone={Array.isArray(allPromotePhone?.data) ? allPromotePhone.data : []} loading={allPromotePhone.isLoading} />
+                <LatestPhones phones={latest.data?.items || []} loading={latest.isLoading} />
+                <HowItWorks />
+                <FaqSection />
+                <ComplainSection />
+            </div>
         </div>
     );
 };

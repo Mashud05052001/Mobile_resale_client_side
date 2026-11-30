@@ -8,6 +8,7 @@ import { useAuser } from '../../../CustomHook/useAuser';
 import Loading2 from '../../../Shared/Amination/Loading2';
 import MobileLoading from '../../../Shared/Amination/MobileLoading';
 import { uploadImage } from '../../../utils/uploadImage';
+import { Field, FormCard } from '../../../Shared/Form/FormParts';
 
 const AddProduct = () => {
     const { user } = useContext(AuthContext);
@@ -71,178 +72,88 @@ const AddProduct = () => {
         }
     }
     return (
-        <div className='mb-20'>
+        <div className='relative'>
             {
                 isLoading &&
-                <div>
-                    <MobileLoading />
+                <div className='absolute inset-0 z-10 grid place-items-start justify-center rounded-3xl bg-base-200/60 pt-24 backdrop-blur-sm'>
+                    <MobileLoading label='Working on it…' />
                 </div>
-
             }
-            <form onSubmit={handleSubmit(onSubmit)} className={`mb-6 ${isLoading ? 'opacity-40  -mt-[275px]' : 'opacity-100'}`}>
-                <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 mt-5'>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Enter Phone Name</span>
-                        </label>
-                        <input type="text" placeholder="name" className="input input-bordered" required
-                            {...register('name')}
-                        />
-                    </div>
-                    <div className="form-control relative ">
-                        <label className="label">
-                            <span className="label-text">Select Phone Model</span>
-                        </label>
-                        <select className="select select-bordered w-full font-normal max-w-full"
-                            {...register('model')} required>
-                            {
-                                categories.map((item, i) =>
-                                    <option key={i} value={item?.name} className='bg-primary'>
-                                        {item?.name}
-                                    </option>
-                                )
-                            }
+            <form onSubmit={handleSubmit(onSubmit)} className='space-y-5'>
+                <FormCard step='1' title='The phone' text='What are you selling?'>
+                    <Field label='Phone name' hint='Include storage, e.g. “Galaxy S10 128GB”'>
+                        <input type="text" placeholder="e.g. iPhone 12 128GB" className="field" required {...register('name')} />
+                    </Field>
+                    <Field label='Brand'>
+                        <select className="field-select" {...register('model')} required>
+                            {categories.map((item, i) => <option key={i} value={item?.name}>{item?.name}</option>)}
                         </select>
-                    </div>
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Select Your State</span>
-                        </label>
-                        <select className="select select-bordered w-full font-normal max-w-full"
-                            {...register('state')} required>
-                            {
-                                area.map((item, i) =>
-                                    <option key={i} value={item} className='bg-primary'>
-                                        {item}
-                                    </option>
-                                )
-                            }
+                    </Field>
+                    <Field label='Authenticity'>
+                        <select className="field-select" {...register('status')} required>
+                            <option value="Original">Original</option>
+                            <option value="Copy">Copy</option>
                         </select>
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Enter Your Area</span>
-                        </label>
-                        <input type="text" placeholder="area" className="input input-bordered" required
-                            {...register('area')}
-                        />
-                    </div>
-
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Phone Picture</span>
-                        </label>
-                        <input type="file" accept='image/*' required className='border-2 py-2 rounded-lg profilePicture'
-                            {...register('image')}
-                        />
-                    </div>
-
-
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Phone Status</span>
-                        </label>
-                        <select className="select select-bordered w-full font-normal max-w-full"
-                            {...register('status')} required>
-                            <option value="Original" defaultValue="Original" className='bg-primary'>Original</option>
-                            <option value="Copy" className='bg-primary'>Copy</option>
+                    </Field>
+                    <Field label='Condition'>
+                        <select className="field-select" {...register('condition')} required>
+                            <option value="Almost New">Almost New</option>
+                            <option value="Used - Like New">Used - Like New</option>
+                            <option value="Used - No Other Problems">Used - No Other Problems</option>
+                            <option value="Used - With Some Problems">Used - With Some Problems</option>
                         </select>
-                    </div>
-                    <div className="form-control relative">
-                        <label className="label">
-                            <span className="label-text">Phone Condition</span>
-                        </label>
-                        <select className="select select-bordered w-full font-normal max-w-full"
-                            {...register('condition')} required>
-                            <option value="Almost New" defaultValue="Almost New" className='bg-primary'>Almost New</option>
-                            <option value="Used - Like New" className='bg-primary'>Used - Like New</option>
-                            <option value="Used - No Other Problems" className='bg-primary'>Used - No Other Problems</option>
-                            <option value="Used - With Some Problems" className='bg-primary'>Used - With Some Problems</option>
+                    </Field>
+                    <Field label='Photo' hint='A clear photo on a plain background sells fastest.' wide>
+                        <input type="file" accept='image/*' required
+                            className='file-input file-input-bordered w-full border-base-300 bg-base-100 file:border-0 file:bg-primary/10 file:text-primary'
+                            {...register('image')} />
+                    </Field>
+                </FormCard>
+
+                <FormCard step='2' title='Price & usage' text='Be honest — buyers trust accurate listings.'>
+                    <Field label='Original purchase price (৳)'>
+                        <input type="number" placeholder="e.g. 85000" className="field" required {...register('purchasedPrice')} />
+                    </Field>
+                    <Field label='Your selling price (৳)'>
+                        <input type="number" placeholder="e.g. 52000" className="field" required {...register('sellingPrice')} />
+                    </Field>
+                    <Field label='Months used'>
+                        <input type="number" placeholder="e.g. 14" className="field" required {...register('usingTime')} />
+                    </Field>
+                    <Field label='Reason for selling'>
+                        <input type="text" placeholder="e.g. Upgraded to a new phone" className="field" required {...register('sellingReason')} />
+                    </Field>
+                    <Field label='Description' wide>
+                        <textarea placeholder="Battery health, scratches, accessories included…" rows='4'
+                            className='textarea textarea-bordered w-full border-base-300 bg-base-100 text-base focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15'
+                            {...register('detailes')} />
+                    </Field>
+                </FormCard>
+
+                <FormCard step='3' title='Location & contact' text='Where buyers can meet you.'>
+                    <Field label='District'>
+                        <select className="field-select" {...register('state')} required>
+                            {area.map((item, i) => <option key={i} value={item}>{item}</option>)}
                         </select>
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Phone Purchased Price</span>
-                        </label>
-                        <input type="number" placeholder="purchased price" className="input input-bordered" required
-                            {...register('purchasedPrice')}
-                        />
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Phone Selling Price</span>
-                        </label>
-                        <input type="number" placeholder="selling price" className="input input-bordered" required
-                            {...register('sellingPrice')}
-                        />
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Using Time</span>
-                        </label>
-                        <input type="number" placeholder="months of used" className="input input-bordered" required
-                            {...register('usingTime')}
-                        />
-                    </div>
-                    <div className="form-control">
-                        <label className="label">
-                            <span className="label-text">Reasons for sale</span>
-                        </label>
-                        <input type="text" placeholder="selling reason" className="input input-bordered" required
-                            {...register('sellingReason')}
-                        />
-                    </div>
-                </div>
-                <div className="form-control mt-2">
-                    <label className="label">
-                        <span className="label-text">Details</span>
-                    </label>
-                    <textarea type="text" placeholder="White the full detailes here..."
-                        className="textarea textarea-bordered" required
-                        {...register('detailes')} rows='4'
-                    />
-                </div>
-                <div>
-                    <h1 className='my-8 text-2xl text-center font-semibold'>Seller Info</h1>
-                    <div className='grid grid-cols-1 sm:grid-cols-2  gap-x-4 gap-y-3 mt-5'>
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text">Name</span>
-                            </label>
-                            <input type="text" placeholder="name" className="input input-bordered" required defaultValue={sellerInfo?.name} disabled
-                            />
-                        </div>
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text">Number</span>
-                            </label>
-                            <input type="number" placeholder="number" className="input input-bordered" required
-                                {...register('sellerNumber')}
-                            />
-                        </div>
+                    </Field>
+                    <Field label='Area'>
+                        <input type="text" placeholder="e.g. Mirpur 10" className="field" required {...register('area')} />
+                    </Field>
+                    <Field label='Seller name'>
+                        <input type="text" className="field" required defaultValue={sellerInfo?.name} disabled />
+                    </Field>
+                    <Field label='Contact number'>
+                        <input type="number" placeholder="01XXXXXXXXX" className="field" required {...register('sellerNumber')} />
+                    </Field>
+                </FormCard>
 
-                    </div>
-
-
-
-                </div>
-
-                <div className=' label-text-alt mt-4 '>
-                    <p className='ml-1 text-red-600'>
-                        {
-                            error && <span className='absolute'>Error: {error}</span>
-                        }
-                    </p>
-                </div>
-                <div className='flex justify-center md:justify-start'>
-                    <button type="submit" className='btn text-white btn-secondary mt-8 w-40 '>
+                {error && <p className='rounded-xl bg-error/10 px-4 py-3 text-sm font-medium text-error'>Error: {error}</p>}
+                <div className='flex justify-end'>
+                    <button type="submit" className='btn-gradient h-12 rounded-2xl px-10 text-base'>
                         Add Phone
                     </button>
                 </div>
-
-
             </form>
-
         </div>
     );
 };

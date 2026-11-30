@@ -1,13 +1,6 @@
 import React from 'react';
-import Lottie from "lottie-react";
-import groovyWalkAnimation from "../../media/Json Animation/waitingGoogleTypeAnimation.json";
+import MobileLoading from './MobileLoading';
 
-const Loading = () => {
-    return (
-        <div>
-            <Lottie animationData={groovyWalkAnimation} />
-        </div>
-    );
-};
+const Loading = () => <MobileLoading />;
 
 export default Loading;

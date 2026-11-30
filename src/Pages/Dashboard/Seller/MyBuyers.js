@@ -26,8 +26,8 @@ const MyBuyers = () => {
                 </div>
 
             }
-            <div className={`overflow-x-auto w-full ${isLoading ? '-mt-[250px] opacity-40' : 'mt-0'}`}>
-                <table className="table w-full">
+            <div className={`surface overflow-x-auto w-full p-2 transition ${isLoading ? 'opacity-40' : ''}`}>
+                <table className="data-table">
                     {/* <!-- head --> */}
                     <thead>
                         <tr>

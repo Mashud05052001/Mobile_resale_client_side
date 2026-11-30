@@ -1,75 +1,54 @@
 import React, { useContext } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { HiOutlineViewGrid } from 'react-icons/hi';
 import { AuthContext } from '../Context/UserContext';
 import { useRole } from '../CustomHook/useRole';
-import Footer from '../Shared/Footer/Footer';
-import Navbar from '../Shared/Navbar/Navbar';
+import Navbar, { Avatar } from '../Shared/Navbar/Navbar';
+import ScrollToTop from '../Shared/ScrollToTop/ScrollToTop';
+import DashboardHome from '../Pages/Dashboard/DashboardHome';
+import { MENUS } from './dashboardMenus';
+
 
 const Dashboard = () => {
     const { user } = useContext(AuthContext);
-    // console.log(user?.email, user?.reloadUserInfo?.providerUserInfo[0]?.providerId)
-    const [role, isRoleLoading] = useRole(user?.email, user?.reloadUserInfo?.providerUserInfo[0]?.providerId)
-    // console.log(role, isRoleLoading)
+    const [role] = useRole(user?.email, user?.reloadUserInfo?.providerUserInfo[0]?.providerId)
+    const { pathname } = useLocation();
+    const menu = MENUS[role] || [];
+    const current = menu.find(m => pathname.endsWith(m.to));
+    const isHome = pathname.replace(/\/$/, '').endsWith('/dashboard');
+    const item = ({ isActive }) =>
+        `flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${isActive
+            ? 'bg-primary text-primary-content shadow-lg shadow-primary/25'
+            : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'}`;
 
     return (
-        <section className='relative'>
+        <section className='min-h-screen'>
+            <ScrollToTop />
             <Navbar />
-            <div className='px-5 border-2 rounded-xl mb-5'>
-                {
-                    role === 'admin' &&
-                    <div className='text-center grid grid-cols-3 font-semibold -mx-5'>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/allSeller'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center my-3'>All Seller</span>
-                        </NavLink>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/allBuyer'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>All Buyer</span>
-                        </NavLink>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/reportedItems'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>Reported Items</span>
-                        </NavLink>
+            <div className='mx-auto grid max-w-7xl gap-6 px-4 pb-20 pt-4 sm:px-6 lg:grid-cols-[250px_1fr] lg:px-8'>
+                <aside className='lg:sticky lg:top-24 lg:self-start'>
+                    <div className='surface p-3'>
+                        <div className='hidden items-center gap-3 p-2 pb-4 lg:flex'>
+                            <Avatar user={user} className='h-11 w-11' />
+                            <div className='min-w-0'>
+                                <p className='truncate font-bold'>{user?.displayName || 'Welcome'}</p>
+                                <span className='mt-0.5 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary'>{role || '…'}</span>
+                            </div>
+                        </div>
+                        <nav className='flex gap-1 overflow-x-auto lg:flex-col lg:border-t lg:border-base-300/70 lg:pt-3'>
+                            <NavLink to='/dashboard' end className={item}><HiOutlineViewGrid className='h-5 w-5' /> Overview</NavLink>
+                            {menu.map(({ to, label, Icon }) => (
+                                <NavLink key={to} to={to} className={item}><Icon className='h-5 w-5' /> {label}</NavLink>
+                            ))}
+                        </nav>
                     </div>
-                }
-                {
-                    role === 'seller' &&
-                    <div className='text-center grid grid-cols-3 font-semibold -mx-5'>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/addProduct'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center my-3'>Add A Products</span>
-                        </NavLink>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/products'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>My Products</span>
-                        </NavLink>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/buyers'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>My Buyers</span>
-                        </NavLink>
-                    </div>
-                }
-                {
-                    role === 'buyer' &&
-                    <div className='text-center grid grid-cols-2 font-semibold -mx-5'>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/orders'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center my-3'>My orders</span>
-                        </NavLink>
-                        <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/dashboard/wishlist'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>My Wishlist</span>
-                        </NavLink>
-                        {/* <NavLink className={({ isActive }) => isActive ? '' : 'bg-primary/50'}
-                            to='/'>
-                            <span className='rounded-sm text-sm sm:text-base flex justify-center  my-3'>Reported Items</span>
-                        </NavLink> */}
-                    </div>
-                }
-            </div>
-            <div >
-                <Outlet />
-
+                </aside>
+                <div className='min-w-0'>
+                    {isHome ? <DashboardHome role={role} user={user} /> : <>
+                        <h1 className='mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl'>{current?.label || 'Dashboard'}</h1>
+                        <Outlet />
+                    </>}
+                </div>
             </div>
         </section>
     );

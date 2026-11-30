@@ -1,144 +1,121 @@
-import React, { useContext, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import navbarLogo from '../../media/Images/logo/headerLogo.png'
-import './navbar.css'
-import { Fade as Hamburger } from 'hamburger-react'
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { HiOutlineMenuAlt3, HiX, HiOutlineViewGrid, HiOutlineLogout } from 'react-icons/hi';
 import { AuthContext } from '../../Context/UserContext';
+import Logo from '../Logo/Logo';
+import ThemeToggle from '../ThemeToggle/ThemeToggle';
 
+const links = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/categories', label: 'Phones' },
+    { to: '/about', label: 'About' },
+    { to: '/blogs', label: 'Blog' },
+    { to: '/contactUs', label: 'Contact' },
+];
 
+export const Avatar = ({ user, className = 'h-10 w-10' }) => {
+    const [broken, setBroken] = useState(false);
+    const initials = (user?.displayName || user?.email || '?').split(/[\s@]/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase();
+    if (user?.photoURL && !broken) {
+        return <img src={user.photoURL} onError={() => setBroken(true)} alt='' referrerPolicy='no-referrer' className={`${className} rounded-full object-cover ring-2 ring-base-100`} />;
+    }
+    return <span className={`${className} grid place-items-center rounded-full bg-gradient-to-br from-primary to-fuchsia-500 text-sm font-bold text-white`}>{initials}</span>;
+};
 
 const Navbar = () => {
-    const { user, loading, logout } = useContext(AuthContext);
-    // console.log(user?.photoURL)
-    const [isOpen, setOpen] = useState(false)
+    const { user, logout } = useContext(AuthContext);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const profileRef = useRef(null);
+    const location = useLocation();
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    useEffect(() => { setMenuOpen(false); setProfileOpen(false); }, [location.pathname]);
+    useEffect(() => {
+        const close = e => { if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false); };
+        document.addEventListener('mousedown', close);
+        return () => document.removeEventListener('mousedown', close);
+    }, []);
+
     const handleLogout = () => {
         logout().then(result => result).catch(error => console.log(error))
     }
-    const navbarItems = <>
-        <li className='px-1'>
-            <NavLink to='/' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>
-                    Home
-                </button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/categories' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>
-                    Categories
-                </button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/blogs' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>Blogs</button>
-            </NavLink>
-        </li>
-        {/* <li className='px-1'>
-            <NavLink to='/about' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>About</button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/contactUs' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>Contact Us</button>
-            </NavLink>
-        </li> */}
-        {
-            !user &&
-            <li className='px-1'>
-                <NavLink to='/authentications/login' className={({ isActive }) => isActive ? 'activeNavbarItems' : 'inActiveNavbarItems '}>
-                    <button className='rounded-md  xl:font-semibold  -mx-3  px-2 lg:px-7 '>Login</button>
-                </NavLink>
-            </li>
-        }
-    </>
-    // this mini navbar again using because if we declare top then it will miss the state
-    const mininavbarItems = <>
-        <li className='px-1'>
-            <NavLink to='/' onClick={() => setOpen(false)} >
-                <button className='rounded-md  -mx-3  px-2'>
-                    Home
-                </button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/categories' onClick={() => setOpen(false)} >
-                <button className='rounded-md  -mx-3  px-2'>
-                    Categories
-                </button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/blogs' onClick={() => setOpen(false)} >
-                <button className='rounded-md  -mx-3  px-2'>Blogs</button>
-            </NavLink>
-        </li>
-        {/* <li className='px-1'>
-            <NavLink to='/about' onClick={() => setOpen(false)} >
-                <button className='rounded-md  -mx-3  px-2'>About</button>
-            </NavLink>
-        </li>
-        <li className='px-1'>
-            <NavLink to='/contactUs' onClick={() => setOpen(false)} >
-                <button className='rounded-md  -mx-3  px-2'>Contact Us</button>
-            </NavLink>
-        </li> */}
-        {
-            !user &&
-            <li className='px-1'>
-                <NavLink to='/authentications/login' onClick={() => setOpen(false)} >
-                    <button className='rounded-md  -mx-3  px-2'>Login</button>
-                </NavLink>
-            </li>
-        }
-    </>
+    const linkClass = ({ isActive }) =>
+        `relative rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-primary/10 text-primary' : 'text-base-content/70 hover:text-base-content hover:bg-base-content/5'}`;
+
     return (
-        <section className='-mx-5 xl:mx-0 '>
-            <div className="navbar bg-base-100">
-                <div className='flex-1'>
-                    <Link to='/' className='flex items-center btn h-full btn-ghost'>
-                        <img src={navbarLogo} alt="" className='w-16 py-2 mr-2' />
-                        <p className=" uppercase font-bold text-xl">Mobile Vend</p>
-                    </Link>
-                </div>
-                <div className=" hidden lg:flex">
-                    <ul className=" menu-horizontal p-0">
-                        {navbarItems}
-                    </ul>
-                </div>
-                {
-                    user &&
-                    <div className=" dropdown dropdown-end ml-5">
-                        <label tabIndex={0} className="btn btn-ghost btn-circle avatar" onClick={() => setOpen(false)}>
-                            <div className="w-10 rounded-full">
-                                <img src={user.photoURL} alt='' />
-                            </div>
-                        </label>
-                        <ul tabIndex={0} className="mt-3 p-2 shadow menu menu-compact dropdown-content bg-base-100 rounded-box w-52">
-                            <li><Link to='/dashboard'>Dashboard</Link></li>
-                            <li onClick={handleLogout}><Link>Logout</Link></li>
-                        </ul>
-                    </div>}
-                <div className="pl-4 pr-2 lg:hidden relative">
-                    <Hamburger toggled={isOpen} toggle={setOpen} />
+        <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'border-b border-base-300/70 bg-base-100/80 shadow-soft backdrop-blur-xl' : 'bg-transparent'}`}>
+            <nav className='mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8'>
+                <Logo />
+
+                <ul className='hidden items-center gap-1 lg:flex'>
+                    {links.map(l => <li key={l.to}><NavLink to={l.to} end={l.end} className={linkClass}>{l.label}</NavLink></li>)}
+                </ul>
+
+                <div className='flex items-center gap-2 sm:gap-3'>
+                    <ThemeToggle />
                     {
-                        isOpen ?
-                            <ul className='absolute top-[55px] opacity-100 z-10 duration-100 -right-1.5 bg-base-100 menu-vertical menu mt-3 p-2 shadow menu-compact dropdown-content  rounded-box w-52'>
-                                {mininavbarItems}
-                            </ul>
+                        user ?
+                            <div className='relative' ref={profileRef}>
+                                <button type='button' onClick={() => setProfileOpen(o => !o)} aria-label='Account menu'
+                                    className='flex items-center gap-2 rounded-full border border-base-300 bg-base-100 p-1 pr-1 transition hover:border-primary/40 sm:pr-3'>
+                                    <Avatar user={user} className='h-8 w-8' />
+                                    <span className='hidden max-w-[120px] truncate text-sm font-semibold sm:block'>{user.displayName || 'Account'}</span>
+                                </button>
+                                {
+                                    profileOpen &&
+                                    <div className='absolute right-0 mt-3 w-64 origin-top-right animate-fade-up rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lift'>
+                                        <div className='flex items-center gap-3 rounded-xl p-3'>
+                                            <Avatar user={user} className='h-10 w-10' />
+                                            <div className='min-w-0'>
+                                                <p className='truncate font-semibold'>{user.displayName || 'Mobile Vend user'}</p>
+                                                <p className='truncate text-xs text-base-content/60'>{user.email}</p>
+                                            </div>
+                                        </div>
+                                        <div className='my-1 h-px bg-base-300' />
+                                        <Link to='/dashboard' className='flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-base-200'>
+                                            <HiOutlineViewGrid className='h-5 w-5 text-primary' /> Dashboard
+                                        </Link>
+                                        <button type='button' onClick={handleLogout} className='flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-error hover:bg-error/10'>
+                                            <HiOutlineLogout className='h-5 w-5' /> Logout
+                                        </button>
+                                    </div>
+                                }
+                            </div>
                             :
-                            <ul className='absolute top-[55px] opacity-0 -z-10 duration-100 -right-1.5 bg-base-100 menu-vertical menu mt-3 p-2 shadow menu-compact dropdown-content  rounded-box w-52'>
-                                {mininavbarItems}
-                            </ul>
+                            <div className='hidden items-center gap-2 sm:flex'>
+                                <Link to='/authentications/login' className='btn btn-ghost btn-sm h-10 rounded-full px-4'>Login</Link>
+                                <Link to='/authentications/signup' className='btn-gradient btn-sm h-10 rounded-full px-5'>Get started</Link>
+                            </div>
                     }
+                    <button type='button' className='grid h-10 w-10 place-items-center rounded-full border border-base-300 bg-base-100 lg:hidden'
+                        onClick={() => setMenuOpen(o => !o)} aria-label='Open menu' aria-expanded={menuOpen}>
+                        {menuOpen ? <HiX className='h-5 w-5' /> : <HiOutlineMenuAlt3 className='h-5 w-5' />}
+                    </button>
                 </div>
+            </nav>
 
-
+            {/* Mobile menu */}
+            <div className={`overflow-hidden border-base-300 bg-base-100/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${menuOpen ? 'max-h-[480px] border-b' : 'max-h-0'}`}>
+                <ul className='mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6'>
+                    {links.map(l => <li key={l.to}><NavLink to={l.to} end={l.end} className={({ isActive }) => `block rounded-xl px-4 py-3 font-semibold ${isActive ? 'bg-primary/10 text-primary' : 'hover:bg-base-200'}`}>{l.label}</NavLink></li>)}
+                    {
+                        !user &&
+                        <li className='mt-2 grid grid-cols-2 gap-2'>
+                            <Link to='/authentications/login' className='btn btn-outline rounded-xl'>Login</Link>
+                            <Link to='/authentications/signup' className='btn-gradient rounded-xl'>Sign up</Link>
+                        </li>
+                    }
+                </ul>
             </div>
-        </section>
+        </header>
     );
 };
 
 export default Navbar;
-

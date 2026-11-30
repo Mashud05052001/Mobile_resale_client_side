@@ -1,8 +1,8 @@
 import React from 'react';
 import toast from 'react-hot-toast';
+import { taka } from '../../../../utils/format';
 
 const ModalForBuyProduct = ({ userName, userEmail, phone, price, setShowModal, phoneId, userId, sellerInfo }) => {
-    // console.log(userName, userEmail, phone, price)
     const handleSubmit = event => {
         event.preventDefault();
         const form = event.target;
@@ -29,54 +29,39 @@ const ModalForBuyProduct = ({ userName, userEmail, phone, price, setShowModal, p
                     setShowModal(null);
                 }
             })
+            .catch(() => toast.error('Could not place the booking. Please try again.'))
     }
     return (
         <div>
             <input type="checkbox" id="phoneBuyModal" className="modal-toggle" />
-            <div className="modal">
-                <div className="modal-box relative">
-                    <label htmlFor="phoneBuyModal" className="btn btn-sm btn-circle absolute right-2 top-2">✕</label>
-                    <form onSubmit={handleSubmit}>
-                        <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Phone Name</span>
-                                </label>
-                                <input type="text" defaultValue={phone} disabled className="input input-bordered" required />
+            <div className="modal modal-bottom backdrop-blur-sm sm:modal-middle">
+                <div className="modal-box relative max-w-lg rounded-3xl border border-base-300 bg-base-100 p-0">
+                    <div className='rounded-t-3xl bg-gradient-to-br from-primary to-fuchsia-500 px-6 pb-6 pt-7 text-white'>
+                        <label htmlFor="phoneBuyModal" className="btn btn-sm btn-circle absolute right-4 top-4 border-0 bg-white/20 text-white hover:bg-white/30">✕</label>
+                        <p className='text-xs font-bold uppercase tracking-wider text-white/70'>Book this phone</p>
+                        <h3 className='mt-1 text-xl font-extrabold'>{phone}</h3>
+                        <p className='mt-1 text-2xl font-extrabold'>{taka(price)}</p>
+                    </div>
+                    <form onSubmit={handleSubmit} className='p-6'>
+                        <div className='mb-5 flex items-center gap-3 rounded-2xl bg-base-200/70 p-3 text-sm'>
+                            <span className='grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 font-bold text-primary'>{(userName || userEmail || '?')[0]}</span>
+                            <div className='min-w-0'>
+                                <p className='truncate font-semibold'>{userName}</p>
+                                <p className='truncate text-base-content/60'>{userEmail}</p>
                             </div>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Price</span>
-                                </label>
-                                <input type="text" defaultValue={`${price} BDT`} disabled className="input input-bordered" required />
-                            </div>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Buyer Name</span>
-                                </label>
-                                <input type="text" defaultValue={userName} disabled className="input input-bordered" required />
-                            </div>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Email</span>
-                                </label>
-                                <input type="email" defaultValue={userEmail} disabled className="input input-bordered" required />
-                            </div>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Phone Number</span>
-                                </label>
-                                <input type="number" name='number' placeholder='phone number' className="input input-bordered" required />
-                            </div>
-                            <div className="form-control">
-                                <label className="label">
-                                    <span className="label-text">Provide Meeting Location</span>
-                                </label>
-                                <input type="text" name='location' placeholder='Please provide a real meetup location' className="input input-bordered" required />
-                            </div>
-
                         </div>
-                        <button type="submit" className='btn btn-sm  w-40 text-white btn-secondary mt-5 '>Pay Now</button>
+                        <div className='grid gap-4'>
+                            <label className='block'>
+                                <span className='field-label'>Your phone number</span>
+                                <input type="number" name='number' placeholder='01XXXXXXXXX' className="field" required />
+                            </label>
+                            <label className='block'>
+                                <span className='field-label'>Meet-up location</span>
+                                <input type="text" name='location' placeholder='e.g. Mirpur 10 Circle, Dhaka' className="field" required />
+                            </label>
+                        </div>
+                        <p className='mt-4 text-xs text-base-content/55'>The seller will see your booking. You can pay for it any time from <b>My orders</b>.</p>
+                        <button type="submit" className='btn-gradient mt-5 h-12 w-full rounded-2xl text-base'>Confirm booking</button>
                     </form>
                 </div>
             </div>
