@@ -137,4 +137,7 @@ export const router = createBrowserRouter([
 
         ]
     }
-])
+], {
+    // Lets the app run from a sub-path (e.g. GitHub Pages) as well as from the domain root
+    basename: process.env.PUBLIC_URL || '/'
+})
