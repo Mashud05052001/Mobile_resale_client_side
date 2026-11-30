@@ -24,7 +24,7 @@ const MyOrders = () => {
             headers: {
                 authorization: `bearer ${localStorage.getItem('token')}`
             }
-        }).then(res => res.json())
+        }).then(res => res.json()).then(data => Array.isArray(data) ? data : [])
     })
     const showTransitionId = (item) => {
         console.log(item)

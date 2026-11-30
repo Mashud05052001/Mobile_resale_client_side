@@ -2,19 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import MobileLoading from '../../../Shared/Amination/MobileLoading';
 import AllPhones from '../../../Shared/PhonesShow/AllPhones';
+import ServerError from '../../../Shared/ServerError/ServerError';
 
 const AllProducts = () => {
     const [sorting, setSorting] = useState('');
     const [allPhone, setAllPhone] = useState([]);
     const [dataLoading, setDataLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     useEffect(() => {
         fetch(`${process.env.REACT_APP_server_url}/allPhones`)
-            .then(res => res.json())
-            .then(data => {
-                setDataLoading(false);
-                // fetch('/')
-                setAllPhone(data);
-            })
+            .then(res => { if (!res.ok) throw new Error(`Server responded ${res.status}`); return res.json(); })
+            .then(data => setAllPhone(Array.isArray(data) ? data : []))
+            .catch(() => setLoadError(true))
+            .finally(() => setDataLoading(false));
     }, [])
     const handleSort = (event) => {
         //     event.preventDefault();
@@ -39,6 +39,7 @@ const AllProducts = () => {
                     <MobileLoading />
                     :
                     <>
+                        {loadError && <ServerError />}
                         <h1 className='text-center mb-9 text-3xl -mt-4 md:hidden bg-red-600 text-gradient'>All Products</h1>
                         <div className=' grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8 md:gap-y-16 '>
                             {

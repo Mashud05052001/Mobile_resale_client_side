@@ -31,13 +31,9 @@ const MyWishList = () => {
             }
         })
             .then(res => res.json())
-            .then(data => {
-                setAllWiseList(data);
-                setIsLoading(false);
-                if (data.acknowledged) {
-                    console.log(data)
-                }
-            })
+            .then(data => setAllWiseList(Array.isArray(data) ? data : []))
+            .catch(() => setAllWiseList([]))
+            .finally(() => setIsLoading(false));
 
     }, [reloadUseEffect])
     const wisesCount = allWiseList.length;

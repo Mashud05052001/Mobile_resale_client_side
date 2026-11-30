@@ -37,10 +37,13 @@ const SingleProduct = () => {
                     }
                 })
                     .then(res => res.json())
-                    .then(data => {
-                        setLoading(false);
-                        setSellerInfo(data);
-                    });
+                    .then(data => setSellerInfo(data || {}))
+                    .catch(() => toast.error('Could not load the seller information.'))
+                    .finally(() => setLoading(false));
+            })
+            .catch(() => {
+                toast.error('Could not load this phone. Please try again later.');
+                setLoading(false);
             })
     }, [phoneId])
     const { condition, imageURL, model, name, purchasedPrice, sellingPrice, sellingReason, state, status, uploadDate, usingTime, area, detailes } = phoneInfo;

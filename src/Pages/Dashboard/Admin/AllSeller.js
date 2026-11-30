@@ -13,7 +13,7 @@ const AllSeller = () => {
             headers: {
                 authorization: `bearer ${localStorage.getItem('token')}`
             }
-        }).then(res => res.json())
+        }).then(res => res.json()).then(data => Array.isArray(data) ? data : [])
     })
     const sellerCount = allSeller.length;
     const handleDelete = (id, userName) => {

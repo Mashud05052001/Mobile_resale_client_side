@@ -8,6 +8,7 @@ import ComplainSection from './ComplainSection';
 import FaqSection from './FaqSection';
 import HomeBanner from './HomeBanner/HomeBanner';
 import HomeCategories from './HomeCategories.js/HomeCategories';
+import ServerError from '../../Shared/ServerError/ServerError';
 
 const Home = () => {
     // const { data: categories = [], data: allPromotePhone = [], isLoading, refetch } = useQueries({
@@ -43,6 +44,7 @@ const Home = () => {
                     axios
                         .get(`${process.env.REACT_APP_server_url}/categories?number=5`)
                         .then((res) => res.data),
+                retry: 1,
             },
 
             {
@@ -53,6 +55,7 @@ const Home = () => {
                             authorization: `bearer ${localStorage.getItem('token')}`,
                         })
                         .then((res) => res.data),
+                retry: 1,
             }
         ],
     });
@@ -67,8 +70,11 @@ const Home = () => {
                     :
                     <>
                         <HomeBanner />
-                        <HomeCategories categories={categories.data} />
-                        <AdvertisedItems allPromotePhone={allPromotePhone.data} />
+                        {
+                            (categories?.isError || allPromotePhone?.isError) && <ServerError />
+                        }
+                        <HomeCategories categories={Array.isArray(categories?.data) ? categories?.data : []} />
+                        <AdvertisedItems allPromotePhone={Array.isArray(allPromotePhone?.data) ? allPromotePhone?.data : []} />
                         <FaqSection />
                         <ComplainSection />
                     </>

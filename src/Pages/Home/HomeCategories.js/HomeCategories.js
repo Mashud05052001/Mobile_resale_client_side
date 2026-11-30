@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query'
 import '../../../Shared/css/commonTextGradient.css'
 import Loading2 from '../../../Shared/Amination/Loading2';
-const HomeCategories = ({ categories }) => {
+const HomeCategories = ({ categories = [] }) => {
     // const { data: categories = [], isLoading, refetch } = useQuery({
     //     queryKey: ['categories'],
     //     queryFn: async () => {

@@ -22,12 +22,9 @@ const AddProduct = () => {
     useEffect(() => {
         fetch(`${process.env.REACT_APP_server_url}/categories`)
             .then(res => res.json())
-            .then(data => {
-                setCategories(data);
-                setIsLoading(false);
-                // setIsLoading(true);
-            })
-            .catch(err => setError(err));
+            .then(data => setCategories(Array.isArray(data) ? data : []))
+            .catch(() => setError('Could not load the categories. Please try again later.'))
+            .finally(() => setIsLoading(false));
     }, [])
 
     const formData = new FormData();
@@ -37,6 +34,10 @@ const AddProduct = () => {
     const onSubmit = data => {
         console.log(data.model);
         const modelCategoryInfo = categories.find(item => item.name === data.model)
+        if (!modelCategoryInfo) {
+            setError('Please select a valid brand.');
+            return;
+        }
         const categoryId = modelCategoryInfo._id;
         setIsLoading(true);
         const img = data.image[0];
@@ -64,16 +65,18 @@ const AddProduct = () => {
                         },
                         body: JSON.stringify(data)
                     })
-                        .then(res => res.json)
+                        .then(res => { if (!res.ok) throw new Error(`Server responded ${res.status}`); return res.json(); })
                         .then(data => {
-                            if (data) {
-                                setIsLoading(false);
-                                toast.success('You have successfully add a products');
-                                navigate('/dashboard/products');
-                            }
-                        }).catch(err => setError(err));
+                            setIsLoading(false);
+                            toast.success('You have successfully add a products');
+                            navigate('/dashboard/products');
+                        }).catch(err => { setError(err.message); setIsLoading(false); });
                 }
-            }).catch(err => setError(err));
+                else {
+                    setError('Image upload failed. Please try another image.');
+                    setIsLoading(false);
+                }
+            }).catch(err => { setError(err.message); setIsLoading(false); });
 
     }
     return (

@@ -3,7 +3,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import AllPhones from '../../../Shared/PhonesShow/AllPhones';
 
-const AdvertisedItems = ({ allPromotePhone }) => {
+const AdvertisedItems = ({ allPromotePhone = [] }) => {
     // const { data: allPromotePhone = [], usLoading, refetch } = useQuery({
     //     queryKey: ['allPhones'],
     //     queryFn: () => fetch(`${process.env.REACT_APP_server_url}/allPhones?need=promoteItems`, {
@@ -13,7 +13,6 @@ const AdvertisedItems = ({ allPromotePhone }) => {
     //     }).then(res => res.json())
     // })
     // console.log(allPromotePhone)
-    console.log(allPromotePhone)
     return (
         <div className='my-16  border-b-2  border-gray-800/5 pb-16 rounded-md shadow-sm'>
             <div className='flex overflow-hidden justify-center items-center '>

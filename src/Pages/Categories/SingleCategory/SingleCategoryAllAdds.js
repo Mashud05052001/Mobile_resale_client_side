@@ -4,24 +4,24 @@ import axios from 'axios';
 import Loading2 from '../../../Shared/Amination/Loading2';
 import AllPhones from '../../../Shared/PhonesShow/AllPhones';
 import MobileLoading from '../../../Shared/Amination/MobileLoading';
+import ServerError from '../../../Shared/ServerError/ServerError';
 
 const SingleCategoryAllAdds = () => {
     const id = useParams().id;
     const modelName = useLocation().search.slice(6);
     const [allPhone, setAllPhone] = useState([]);
     const [dataLoading, setDataLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     useEffect(() => {
         axios.get(`${process.env.REACT_APP_server_url}/singleCategory/${id}`, {
             headers: {
                 authorization: `bearer ${localStorage.getItem("token")}`
             }
         })
-            .then(result => {
-                setAllPhone(result.data);
-                setDataLoading(false);
-            })
+            .then(result => setAllPhone(Array.isArray(result.data) ? result.data : []))
+            .catch(() => setLoadError(true))
+            .finally(() => setDataLoading(false));
     }, [id])
-    console.log(allPhone)
     const handleSort = () => {
         // it will done after
     }
@@ -33,7 +33,10 @@ const SingleCategoryAllAdds = () => {
                     :
                     <>
                         {
-                            (allPhone.length === 0) ?
+                            loadError ?
+                                <ServerError />
+                                :
+                                (allPhone.length === 0) ?
                                 <div className='mt-20 text-center'>
                                     <h1 className='text-3xl mt-5 font-semibold text-red-600'>There are no phone available in {modelName} brand</h1>
                                 </div>

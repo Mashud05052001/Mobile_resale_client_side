@@ -13,7 +13,8 @@ const Categories = () => {
             const res = await fetch(`${process.env.REACT_APP_server_url}/categories`);
             const data = await res.json();
             return data;
-        }
+        },
+        retry: 1,
     })
     // console.log(categories.sort(() => Math.random() - Math.random()).slice(0, 5));
     return (
@@ -26,7 +27,7 @@ const Categories = () => {
                         :
                         <div className=''>
                             <div className='flex flex-wrap'>
-                                {categories.map((item, i) =>
+                                {(Array.isArray(categories) ? categories : []).map((item, i) =>
                                     <NavLink key={i} to={`/categories/${item._id}?name=${item.name}`}
                                         // className=''
                                         className={({ isActive }) => isActive ?

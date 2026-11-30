@@ -15,10 +15,9 @@ const AllBuyer = () => {
             }
         })
             .then(res => res.json())
-            .then(data => {
-                setBuyerLoading(false);
-                setAllBuyer(data);
-            });
+            .then(data => setAllBuyer(Array.isArray(data) ? data : []))
+            .catch(() => setAllBuyer([]))
+            .finally(() => setBuyerLoading(false));
     }, [])
     const handleDelete = (id, username) => {
         const confirm = window.confirm("Are you sure to delete this Buyer?");

@@ -16,10 +16,9 @@ const ReportedItems = () => {
             }
         })
             .then(res => res.json())
-            .then(data => {
-                setItemsLoading(false);
-                setItems(data);
-            });
+            .then(data => setItems(Array.isArray(data) ? data : []))
+            .catch(() => setItems([]))
+            .finally(() => setItemsLoading(false));
     }, [number])
     const handleDelete = (id, username) => {
         const confirm = window.confirm("Are you sure to delete this Buyer?");

@@ -11,10 +11,9 @@ export const useRole = (email, joinfrom) => {
                 }
             })
                 .then(res => res.json())
-                .then(data => {
-                    setRole(data.role);
-                    setIsRoleLoading(false);
-                })
+                .then(data => setRole(data?.role || ''))
+                .catch(() => setRole(''))
+                .finally(() => setIsRoleLoading(false));
         }
     }, [email, joinfrom])
     return [role, isRoleLoading];

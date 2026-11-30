@@ -3,7 +3,7 @@ import MobileLoading from '../../../Shared/Amination/MobileLoading';
 
 const MyBuyers = () => {
     const [isLoading, setIsLoading] = useState(true);
-    const [buyers, setBuyers] = useState(true);
+    const [buyers, setBuyers] = useState([]);
 
     const url = `${process.env.REACT_APP_server_url}/getAllPhones?sellerId=${localStorage.getItem('secretCode')}`;
     useEffect(() => {
@@ -11,12 +11,10 @@ const MyBuyers = () => {
             headers: { authorization: `bearer ${localStorage.getItem('token')}` }
         })
             .then(res => res.json())
-            .then(data => {
-                setIsLoading(false);
-                setBuyers(data);
-            })
+            .then(data => setBuyers(Array.isArray(data) ? data : []))
+            .catch(() => setBuyers([]))
+            .finally(() => setIsLoading(false));
     }, [url])
-    console.log(buyers)
 
     return (
 
