@@ -14,6 +14,7 @@
 
 ## Table of contents
 
+- [Demo accounts](#demo-accounts)
 - [Features](#features)
 - [User roles](#user-roles)
 - [Tech stack](#tech-stack)
@@ -24,6 +25,25 @@
 - [Available scripts](#available-scripts)
 - [Deployment](#deployment)
 - [Author](#author)
+
+---
+
+## Demo accounts
+
+Try the live site with these ready-made accounts. All of them use the password **`MobileVend#2026`**.
+
+| Role | Email | Name | What to try |
+|---|---|---|---|
+| 🛡️ Admin | `mv.admin@example.com` | Mobile Vend Admin | Verify sellers, manage buyers and sellers, handle reported items |
+| 🏪 Seller (verified) | `mv.seller1@example.com` | Rahim Traders | Add, promote and delete phones; see your buyers |
+| 🏪 Seller (verified) | `mv.seller2@example.com` | Karim Mobile House | Same as above |
+| 🏪 Seller | `mv.seller3@example.com` | Nusrat Gadgets | An unverified seller (no verified badge) |
+| 🛒 Buyer | `mv.buyer1@example.com` | Tanvir Ahmed | Book phones, use the wishlist, pay, report listings |
+| 🛒 Buyer | `mv.buyer2@example.com` | Farhana Islam | Same as above |
+
+**Test payment:** payments run in demo mode, so no real money is charged. Use card `4242 4242 4242 4242`, any future expiry date (e.g. `12/30`) and any 3-digit CVC.
+
+> These are shared demo accounts on a public site, so their data may change as people try them.
 
 ---
 
