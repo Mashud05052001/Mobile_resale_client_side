@@ -24,10 +24,12 @@ const Login = () => {
     // working on jwt
     const [jwtTokenEmail, setJwtTokenEmail] = useState(null);
     const token = useJwtToken(jwtTokenEmail);
-    if (token) {
-        setIsLoading(false)
+    // Navigate in an effect: doing it during render loops forever (React error #301)
+    useEffect(() => {
+        if (!token) return;
+        setIsLoading(false);
         navigate(from, { replace: true });
-    }
+    }, [token, from, navigate]);
     const onSubmit = (data) => {
         setError("");
         setIsLoading(true);

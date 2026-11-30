@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import googleIcon from '../media/Images/Icon/google.png'
@@ -18,10 +18,12 @@ const Authentications = () => {
     const from = location.state?.from?.pathname || "/";
     const { googleJoin, githubJoin } = useContext(AuthContext);
     const token = useJwtToken(jwtTokenEmail);
-    if (token) {
+    // Navigate in an effect: doing it during render loops forever (React error #301)
+    useEffect(() => {
+        if (!token) return;
+        toast.success('You have successfully logged in');
         navigate(from, { replace: true });
-        toast.success('You Have successfully SignUp')
-    }
+    }, [token, from, navigate]);
 
     // userinfo added while login vie google and github
     const addUserToDB = (user, from) => {

@@ -4,6 +4,8 @@ import Main from "../Outlet/Main";
 import Login from "../Pages/Authentication/Login";
 import Signup from "../Pages/Authentication/Signup";
 import Blogs from "../Pages/Blogs/Blogs";
+import About from "../Pages/About/About";
+import Contact from "../Pages/Contact/Contact";
 import Categories from "../Outlet/Categories";
 import Home from "../Pages/Home/Home";
 import ErrorPage from "../Shared/ErrorPage/ErrorPage";
@@ -35,14 +37,14 @@ export const router = createBrowserRouter([
                 path: '/',
                 element: <Home />
             },
-            // {
-            //     path: '/about',
-            //     element: <Blogs />,
-            // },
-            // {
-            //     path: '/contactUs',
-            //     element: <Blogs />,
-            // },
+            {
+                path: '/about',
+                element: <About />,
+            },
+            {
+                path: '/contactUs',
+                element: <Contact />,
+            },
             {
                 path: '/blogs',
                 element: <Blogs />

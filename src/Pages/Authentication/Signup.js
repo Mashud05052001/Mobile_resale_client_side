@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { BsInfoLg } from 'react-icons/bs';
@@ -23,10 +23,12 @@ const Signup = () => {
     const from = location.state?.from?.pathname || "/";
     const [jwtTokenEmail, setJwtTokenEmail] = useState(null);
     const token = useJwtToken(jwtTokenEmail);
-    if (token) {
+    // Navigate in an effect: doing it during render loops forever (React error #301)
+    useEffect(() => {
+        if (!token) return;
         setIsLoading(false);
         navigate(from, { replace: true });
-    }
+    }, [token, from, navigate]);
     const showPasswordInformation = () => {
         Swal.fire({
             title: 'Setting Password Conditions',
