@@ -20,10 +20,28 @@ export const useJwtToken = email => {
             localStorage.setItem('token', data.token);
 
             const providerId = currentUser.providerData[0]?.providerId;
-            const userRes = await fetch(`${process.env.REACT_APP_server_url}/users?email=${encodeURIComponent(currentUser.email)}&joinfrom=${providerId}`, {
-                headers: { authorization: `bearer ${data.token}` }
-            });
-            const dbUser = await userRes.json();
+            const findUser = async () => {
+                const userRes = await fetch(`${process.env.REACT_APP_server_url}/users?email=${encodeURIComponent(currentUser.email)}&joinfrom=${providerId}`, {
+                    headers: { authorization: `bearer ${data.token}` }
+                });
+                return userRes.json();
+            };
+            let dbUser = await findUser();
+            if (!dbUser?._id) {
+                // Signed in to Firebase but never saved to our database (e.g. sign-up was interrupted)
+                await fetch(`${process.env.REACT_APP_server_url}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: currentUser.displayName || currentUser.email.split('@')[0],
+                        email: currentUser.email,
+                        image: currentUser.photoURL || '',
+                        role: 'buyer',
+                        joinFrom: providerId,
+                    }),
+                });
+                dbUser = await findUser();
+            }
             if (dbUser?._id) localStorage.setItem('secretCode', dbUser._id);
             setJwtToken(data.token);
         };
