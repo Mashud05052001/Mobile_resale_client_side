@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAuth } from "firebase/auth";
 import app from "../Firebase/firebase.init";
+import { saveUser } from '../utils/saveUser';
 
 // Exchanges the signed-in Firebase user for the server's JWT, then stores the user's DB id
 export const useJwtToken = email => {
@@ -29,17 +30,13 @@ export const useJwtToken = email => {
             let dbUser = await findUser();
             if (!dbUser?._id) {
                 // Signed in to Firebase but never saved to our database (e.g. sign-up was interrupted)
-                await fetch(`${process.env.REACT_APP_server_url}/users`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                await saveUser({
                         name: currentUser.displayName || currentUser.email.split('@')[0],
                         email: currentUser.email,
                         image: currentUser.photoURL || '',
                         role: 'buyer',
                         joinFrom: providerId,
-                    }),
-                });
+                    });
                 dbUser = await findUser();
             }
             if (dbUser?._id) localStorage.setItem('secretCode', dbUser._id);

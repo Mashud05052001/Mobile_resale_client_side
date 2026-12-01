@@ -11,6 +11,7 @@ import { useJwtToken } from '../CustomHook/useJwtToken';
 import toast from 'react-hot-toast';
 import { HiCheck } from 'react-icons/hi';
 import bannerImg from '../media/Images/Pictures/HomeBanner.png';
+import { saveUser } from '../utils/saveUser';
 
 const Authentications = () => {
     const [error, setError] = useState('');
@@ -36,13 +37,7 @@ const Authentications = () => {
             role: 'buyer',
             joinFrom: from
         }
-        return fetch(`${process.env.REACT_APP_server_url}/users`, {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(userInfo)
-        }).then(res => res.json())
+        return saveUser(userInfo).then(res => res.json())
     }
     // Save the user first, then get the session token (which looks the saved user up)
     const finishSocialJoin = data => {

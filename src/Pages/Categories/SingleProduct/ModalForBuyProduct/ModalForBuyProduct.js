@@ -28,6 +28,9 @@ const ModalForBuyProduct = ({ userName, userEmail, phone, price, setShowModal, p
                     toast.error("You cann't order same item multiple time. Please check your order list to buy.");
                     setShowModal(null);
                 }
+                else {
+                    toast.error(data?.message === 'forbidden access' ? 'Please log in again to book this phone.' : 'Could not place the booking. Please try again.');
+                }
             })
             .catch(() => toast.error('Could not place the booking. Please try again.'))
     }

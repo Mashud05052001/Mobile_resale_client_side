@@ -90,7 +90,7 @@ const SingleProduct = () => {
             const information = {
                 userName: user?.displayName,
                 userEmail: user?.email,
-                userId: customerInfo?._id,
+                userId: customerInfo?._id || localStorage.getItem('secretCode'),
                 phone: name,
                 phoneId: phoneInfo?._id,
                 price: phoneInfo?.sellingPrice,
@@ -259,7 +259,7 @@ const SingleProduct = () => {
             {
                 showModal &&
                 <ModalForBuyProduct userName={user?.displayName} userEmail={user?.email} sellerInfo={sellerInfo}
-                    phone={name} price={sellingPrice} setShowModal={setShowModal} phoneId={phoneInfo?._id} userId={customerInfo?._id}
+                    phone={name} price={sellingPrice} setShowModal={setShowModal} phoneId={phoneInfo?._id} userId={customerInfo?._id || localStorage.getItem('secretCode')}
                 />
             }
         </>

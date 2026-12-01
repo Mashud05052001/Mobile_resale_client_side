@@ -12,6 +12,7 @@ import Swal from 'sweetalert2';
 import Loading2 from '../../Shared/Amination/Loading2';
 import { uploadImage } from '../../utils/uploadImage';
 import { HiOutlineShoppingBag, HiOutlineTag } from 'react-icons/hi';
+import { saveUser } from '../../utils/saveUser';
 
 const Signup = () => {
     const [showPassword, setShowPassword] = useState(false);
@@ -84,13 +85,7 @@ const Signup = () => {
                 role: data?.role,
                 joinFrom: "password",
             }
-            fetch(`${process.env.REACT_APP_server_url}/users`, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(userInfo)
-            })
+            saveUser(userInfo)
                 .then(res => res.json())
                 .then(data => {
                     if (data?.result?.acknowledged || data?.message === 'Users Already Added') {
