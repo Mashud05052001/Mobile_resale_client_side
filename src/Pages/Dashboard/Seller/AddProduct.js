@@ -37,10 +37,7 @@ const AddProduct = () => {
             setError('Please select a valid brand.');
             return;
         }
-        if (!sellerInfo?._id) {
-            setError('Your seller profile is still loading. Please try again in a moment.');
-            return;
-        }
+        // No need to wait for the seller profile: the server identifies the seller from the login
         setIsLoading(true);
         try {
             const image = await uploadImage(data.image?.[0]);
