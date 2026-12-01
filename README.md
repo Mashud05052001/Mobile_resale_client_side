@@ -166,7 +166,7 @@ cd Mobile_resale_client_side
 #    (--legacy-peer-deps is needed because react-image-zooom declares a React 17 peer)
 npm install --legacy-peer-deps
 
-# 3. Create a .env file in the project root (see below)
+# 3. Copy .env.example to .env and fill it in (see below)
 
 # 4. Start the development server
 npm start
@@ -178,10 +178,10 @@ The app opens at http://localhost:3000.
 
 ## Environment variables
 
-Create a `.env` file in the project root:
+For local development, copy [.env.example](.env.example) to `.env` and fill it in:
 
 ```env
-# Firebase
+# Firebase (Project settings → General → Your apps → Web app config)
 REACT_APP_apiKey=your_firebase_api_key
 REACT_APP_authDomain=your_project.firebaseapp.com
 REACT_APP_projectId=your_project_id
@@ -190,14 +190,16 @@ REACT_APP_messagingSenderId=your_sender_id
 REACT_APP_appId=your_app_id
 
 # Backend API
-REACT_APP_server_url=https://your-server-url
+REACT_APP_server_url=https://server-side-mobile-vend.vercel.app
 
-# Stripe publishable key (only needed when the server uses real Stripe payments)
-REACT_APP_pk=pk_test_xxxxxxxxxxxxxxxx
-
-# Set to demo to skip loading Stripe when the server runs PAYMENT_MODE=demo
+# "demo" skips loading Stripe when the server runs in demo payment mode
 REACT_APP_PAYMENT_MODE=demo
+
+# Only for real Stripe payments: your Stripe publishable key
+# REACT_APP_pk=pk_test_xxxxxxxxxxxxxxxx
 ```
+
+`.env` is not committed. The GitHub Pages build reads the same values from **repository variables** (Settings → Secrets and variables → Actions → Variables), named in upper case, e.g. `REACT_APP_APIKEY`, `REACT_APP_SERVER_URL`.
 
 > Everything prefixed with `REACT_APP_` is bundled into the browser build, so never put server secrets here.
 

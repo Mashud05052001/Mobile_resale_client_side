@@ -11,7 +11,7 @@ import { MENUS } from './dashboardMenus';
 
 const Dashboard = () => {
     const { user } = useContext(AuthContext);
-    const [role] = useRole(user?.email, user?.reloadUserInfo?.providerUserInfo[0]?.providerId)
+    const [role] = useRole(user?.email, user?.providerData[0]?.providerId)
     const { pathname } = useLocation();
     const menu = MENUS[role] || [];
     const current = menu.find(m => pathname.endsWith(m.to));

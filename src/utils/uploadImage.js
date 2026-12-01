@@ -1,3 +1,6 @@
+import { getAuth } from 'firebase/auth';
+import app from '../Firebase/firebase.init';
+
 // Uploads an image file to our own server and resolves with its public URL.
 // The image is scaled down in the browser first so uploads stay small and fast.
 const MAX_SIZE = 1000;
@@ -30,9 +33,11 @@ export const uploadImage = async file => {
     if (!file) throw new Error('Please choose an image');
     if (!file.type?.startsWith('image/')) throw new Error('Please choose an image file');
     const image = await resize(await fileToDataUrl(file));
+    const currentUser = getAuth(app).currentUser;
+    if (!currentUser) throw new Error('Please sign in to upload images');
     const res = await fetch(`${process.env.REACT_APP_server_url}/images`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', authorization: `bearer ${await currentUser.getIdToken()}` },
         body: JSON.stringify({ image }),
     });
     const data = await res.json().catch(() => ({}));

@@ -83,7 +83,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: '/categories/:id',
-                element: <PrivateRouter><SingleCategoryAllAdds /></PrivateRouter>,
+                element: <SingleCategoryAllAdds />,
             },
             {
                 path: '/categories/singlePhone/:id',

@@ -17,7 +17,7 @@ const AllSeller = () => {
     })
     const sellerCount = allSeller.length;
     const handleDelete = (id, userName) => {
-        const confirm = window.confirm("Are you sure to delete this seller?");
+        const confirm = window.confirm("Delete this seller? Their unsold listings are removed and the email can no longer sign in.");
         if (confirm) {
             const url = `${process.env.REACT_APP_server_url}/users?id=${id}`;
             console.log(url)

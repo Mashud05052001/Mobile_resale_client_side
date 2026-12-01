@@ -21,3 +21,19 @@ export const conditionTone = condition => ({
 }[condition] || 'bg-slate-50 text-slate-700 ring-slate-200');
 
 export const shortCondition = condition => (condition || '').replace('Used - ', '');
+
+// Listing date and time. New listings store an ISO date; older ones a string like
+// "Dec 1, 2026, 9:05:03 AM" (fixed-position slicing broke on days 1–9).
+export const listedAt = phone => {
+    const raw = phone?.createdAt || phone?.uploadDate;
+    if (!raw) return { date: '—', time: '' };
+    const parts = String(raw).split(', ');
+    const d = /^\d{4}-\d{2}-\d{2}T/.test(String(raw)) ? new Date(raw) : null;
+    if (d && !isNaN(d)) {
+        return {
+            date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        };
+    }
+    return { date: parts.slice(0, 2).join(', '), time: parts.slice(2).join(', ') };
+};

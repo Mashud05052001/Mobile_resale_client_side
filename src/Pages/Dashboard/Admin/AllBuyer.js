@@ -20,7 +20,7 @@ const AllBuyer = () => {
             .finally(() => setBuyerLoading(false));
     }, [])
     const handleDelete = (id, username) => {
-        const confirm = window.confirm("Are you sure to delete this Buyer?");
+        const confirm = window.confirm("Delete this buyer? Their unpaid bookings and wishlist are removed and the email can no longer sign in.");
         const url = `${process.env.REACT_APP_server_url}/users?id=${id}`;
         if (confirm) {
             fetch(url, {

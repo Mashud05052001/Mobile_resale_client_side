@@ -61,7 +61,10 @@ const AddProduct = () => {
                 },
                 body: JSON.stringify(data)
             });
-            if (!res.ok) throw new Error(res.status === 403 ? 'Only sellers can add products.' : `Server responded ${res.status}`);
+            if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                throw new Error(res.status === 403 ? 'Only sellers can add products.' : (body?.message || `Server responded ${res.status}`));
+            }
             setIsLoading(false);
             toast.success('You have successfully add a products');
             navigate('/dashboard/products');
@@ -112,13 +115,13 @@ const AddProduct = () => {
 
                 <FormCard step='2' title='Price & usage' text='Be honest — buyers trust accurate listings.'>
                     <Field label='Original purchase price (৳)'>
-                        <input type="number" placeholder="e.g. 85000" className="field" required {...register('purchasedPrice')} />
+                        <input type="number" min="1" max="10000000" step="1" placeholder="e.g. 85000" className="field" required {...register('purchasedPrice')} />
                     </Field>
                     <Field label='Your selling price (৳)'>
-                        <input type="number" placeholder="e.g. 52000" className="field" required {...register('sellingPrice')} />
+                        <input type="number" min="1" max="10000000" step="1" placeholder="e.g. 52000" className="field" required {...register('sellingPrice')} />
                     </Field>
                     <Field label='Months used'>
-                        <input type="number" placeholder="e.g. 14" className="field" required {...register('usingTime')} />
+                        <input type="number" min="0" max="240" step="1" placeholder="e.g. 14" className="field" required {...register('usingTime')} />
                     </Field>
                     <Field label='Reason for selling'>
                         <input type="text" placeholder="e.g. Upgraded to a new phone" className="field" required {...register('sellingReason')} />
@@ -143,7 +146,7 @@ const AddProduct = () => {
                         <input type="text" className="field" required defaultValue={sellerInfo?.name} disabled />
                     </Field>
                     <Field label='Contact number'>
-                        <input type="number" placeholder="01XXXXXXXXX" className="field" required {...register('sellerNumber')} />
+                        <input type="tel" inputMode="numeric" pattern="\+?[0-9]{8,15}" title="8 to 15 digits" placeholder="01XXXXXXXXX" className="field" required {...register('sellerNumber')} />
                     </Field>
                 </FormCard>
 

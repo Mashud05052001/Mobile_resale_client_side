@@ -21,7 +21,7 @@ const ReportedItems = () => {
             .finally(() => setItemsLoading(false));
     }, [number])
     const handleDelete = (id, username) => {
-        const confirm = window.confirm("Are you sure to delete this Buyer?");
+        const confirm = window.confirm("Delete this reported phone? This removes the listing.");
         const url = `${process.env.REACT_APP_server_url}/allPhones?id=${id}`;
         if (confirm) {
             fetch(url, {

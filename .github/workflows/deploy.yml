@@ -38,6 +38,16 @@ jobs:
           CI: false
           # The site is served from https://<user>.github.io/<repo>/
           PUBLIC_URL: /${{ github.event.repository.name }}
+          # App settings live in GitHub repository variables (Settings → Secrets and variables → Actions → Variables),
+          # not in a committed .env file. These are public browser keys, not secrets.
+          REACT_APP_apiKey: ${{ vars.REACT_APP_APIKEY }}
+          REACT_APP_authDomain: ${{ vars.REACT_APP_AUTHDOMAIN }}
+          REACT_APP_projectId: ${{ vars.REACT_APP_PROJECTID }}
+          REACT_APP_storageBucket: ${{ vars.REACT_APP_STORAGEBUCKET }}
+          REACT_APP_messagingSenderId: ${{ vars.REACT_APP_MESSAGINGSENDERID }}
+          REACT_APP_appId: ${{ vars.REACT_APP_APPID }}
+          REACT_APP_server_url: ${{ vars.REACT_APP_SERVER_URL }}
+          REACT_APP_PAYMENT_MODE: ${{ vars.REACT_APP_PAYMENT_MODE }}
 
       - name: Add SPA fallback for client-side routes
         run: cp build/index.html build/404.html

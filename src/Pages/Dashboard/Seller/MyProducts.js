@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import Loading2 from '../../../Shared/Amination/Loading2';
 import Swal from 'sweetalert2';
 import MobileLoading from '../../../Shared/Amination/MobileLoading';
+import { listedAt } from '../../../utils/format';
 
 const MyProducts = () => {
     const [deleteLoading, setDeleteLoading] = useState(false);
@@ -118,8 +119,8 @@ const MyProducts = () => {
                                     <td>
                                         {product?.name}
                                     </td>
-                                    <td>{product?.uploadDate?.slice(0, 12)}</td>
-                                    <td>{product?.uploadDate?.slice(14)}</td>
+                                    <td>{listedAt(product).date}</td>
+                                    <td>{listedAt(product).time}</td>
                                     <td>
                                         {
                                             product?.soldStatus ?

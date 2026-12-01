@@ -11,7 +11,7 @@ import {
     HiOutlineCalendar, HiOutlineShieldCheck, HiOutlineMail, HiOutlinePhone, HiChevronLeft, HiOutlineChatAlt2,
 } from 'react-icons/hi';
 import { useAuser } from '../../../CustomHook/useAuser';
-import { conditionTone, savingPercent, shortCondition, taka } from '../../../utils/format';
+import { conditionTone, listedAt, savingPercent, shortCondition, taka } from '../../../utils/format';
 
 const Spec = ({ Icon, label, value }) => (
     <div className='flex items-start gap-3 rounded-2xl bg-base-200/70 p-4'>
@@ -67,10 +67,13 @@ const SingleProduct = () => {
                 setLoading(false);
             })
     }, [phoneId])
-    const { condition, imageURL, model, name, purchasedPrice, sellingPrice, sellingReason, state, status, uploadDate, usingTime, area, detailes, soldStatus } = phoneInfo;
-    const sortDate = uploadDate ? uploadDate.slice(0, 12) : '';
+    const { condition, imageURL, model, name, purchasedPrice, sellingPrice, sellingReason, state, status, usingTime, area, detailes, soldStatus } = phoneInfo;
+    const sortDate = listedAt(phoneInfo).date;
     const saving = savingPercent(purchasedPrice, sellingPrice);
-    const isOwnPhone = sellerInfo.name && sellerInfo.name === user?.displayName;
+    // Your own listing if it was listed from your account (same email or same user id)
+    const isOwnPhone = Boolean(phoneInfo?._id) && (
+        String(phoneInfo.sellerDbId) === localStorage.getItem('secretCode') ||
+        (Boolean(sellerInfo?.email) && sellerInfo.email.toLowerCase() === String(user?.email).toLowerCase()));
 
     // handling the order section
     const handleBuy = () => {
@@ -148,6 +151,9 @@ const SingleProduct = () => {
                             if (data.acknowledged) {
                                 toast.success('You have successfully report on this item.')
                                 navigate('/categories');
+                            }
+                            else {
+                                toast.error(data?.message || 'Could not report this listing.');
                             }
                         });
                 }

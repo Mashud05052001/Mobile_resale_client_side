@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getAuth } from "firebase/auth";
+import { getAuth, signOut } from "firebase/auth";
+import toast from "react-hot-toast";
 import app from "../Firebase/firebase.init";
 import { saveUser } from '../utils/saveUser';
 
@@ -16,8 +17,14 @@ export const useJwtToken = email => {
             const res = await fetch(`${process.env.REACT_APP_server_url}/jwt?email=${encodeURIComponent(email)}`, {
                 headers: { authorization: `bearer ${idToken}` }
             });
-            const data = await res.json();
-            if (!data?.token) return;
+            const data = await res.json().catch(() => ({}));
+            if (!data?.token) {
+                // e.g. an account an admin removed: explain, sign out and reset the page
+                toast.error(data?.message || 'Could not sign you in. Please try again.');
+                await signOut(getAuth(app));
+                setTimeout(() => window.location.reload(), 1500);
+                return;
+            }
             localStorage.setItem('token', data.token);
 
             const providerId = currentUser.providerData[0]?.providerId;

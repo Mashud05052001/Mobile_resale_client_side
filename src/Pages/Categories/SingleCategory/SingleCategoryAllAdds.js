@@ -12,7 +12,7 @@ const SingleCategoryAllAdds = () => {
     const { data: categories = [] } = useCategories();
     const brand = categories.find(c => c._id === id)?.name || params.get('name') || 'This brand';
     const [sorting, setSorting] = useState('new');
-    const query = useInfinitePhones({ path: `/singleCategory/${id}`, sort: sorting, auth: true });
+    const query = useInfinitePhones({ path: `/singleCategory/${id}`, sort: sorting });
     return (
         <div>
             <SortBar title={`${brand} phones`} total={query.data?.pages[0]?.total} sorting={sorting} onSort={setSorting} />

@@ -4,7 +4,6 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { BsInfoLg } from 'react-icons/bs';
 import { AuthContext } from '../../Context/UserContext';
 import toast from 'react-hot-toast'
-import './signup.css';
 import Loading from '../../Shared/Amination/Loading';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useJwtToken } from '../../CustomHook/useJwtToken';

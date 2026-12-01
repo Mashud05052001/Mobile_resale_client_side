@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import googleIcon from '../media/Images/Icon/google.png'
@@ -19,7 +19,15 @@ const Authentications = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || "/";
-    const { googleJoin, githubJoin } = useContext(AuthContext);
+    const { googleJoin, githubJoin, user, loading } = useContext(AuthContext);
+    // Already signed in when the page opened? Go to the dashboard. Checked once, so a
+    // sign-up or login happening on this page is never interrupted.
+    const arrivalChecked = useRef(false);
+    useEffect(() => {
+        if (loading || arrivalChecked.current) return;
+        arrivalChecked.current = true;
+        if (user && localStorage.getItem('token')) navigate('/dashboard', { replace: true });
+    }, [loading, user, navigate]);
     const token = useJwtToken(jwtTokenEmail);
     // Navigate in an effect: doing it during render loops forever (React error #301)
     useEffect(() => {
