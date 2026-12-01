@@ -13,7 +13,7 @@ const faqs = [
     },
     {
         q: 'What if a seller cheats me?',
-        a: 'Use the Report button on the listing so our admins can review it, and contact us with the seller\'s email and number. Reported listings can be removed and sellers can lose their verified status.',
+        a: 'Use the Report button on the listing so our admins can review it, and contact us with the seller\'s email and number. Our admins review reported listings and can remove them.',
     },
     {
         q: 'How do I sell my phone?',
