@@ -44,7 +44,8 @@ const CheckoutForm = ({ info, wiseList, refetch }) => {
                 "Content-Type": "application/json",
                 authorization: `bearer ${localStorage.getItem('token')}`
             },
-            body: JSON.stringify({ price })
+            // the server charges the phone's real price; price is only shown to the user
+            body: JSON.stringify({ phoneId: info?.phoneId, price })
         })
             .then((res) => res.json())
             .then((data) => {

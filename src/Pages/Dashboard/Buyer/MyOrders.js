@@ -115,6 +115,9 @@ const MyOrders = () => {
                                                             item?.soldStatus ?
                                                                 <td><span className='inline-flex items-center gap-1 rounded-full bg-success/15 px-3 py-1 text-xs font-bold text-success'>✓ Purchased</span></td>
                                                                 :
+                                                            item?.unavailable ?
+                                                                <td><span className='inline-flex rounded-full bg-base-300 px-3 py-1 text-xs font-bold text-base-content/60' title='Another buyer purchased this phone first'>Sold to another buyer</span></td>
+                                                                :
                                                                 <td>
 
                                                                     {/* <button className='btn btn-xs btn-primary rounded-full px-3'
